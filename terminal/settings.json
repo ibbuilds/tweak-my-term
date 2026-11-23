@@ -130,7 +130,7 @@
     "copyOnSelect": false,
     "defaultProfile": "{56bdf882-63c4-4ded-ab5f-fa0835746798}",
     "disableAnimations": true,
-    "firstWindowPreference": "persistedLayoutAndContent",
+    "firstWindowPreference": "defaultProfile",
     "initialCols": 150,
     "initialRows": 40,
     "keybindings":
@@ -236,7 +236,6 @@
             "closeOnExit": "graceful",
             "colorScheme": "Eclipse",
             "cursorShape": "filledBox",
-            "experimental.pixelShaderPath": "%USERPROFILE%\\.config\\eclipse\\shaders\\eclipse.hlsl",
             "experimental.repositionCursorWithMouse": true,
             "font":
             {
@@ -252,7 +251,7 @@
             },
             "historySize": 50000,
             "intenseTextStyle": "all",
-            "opacity": 68,
+            "opacity": 100,
             "padding": "24, 16, 24, 16",
             "scrollbarState": "hidden",
             "snapOnInput": true,
@@ -261,7 +260,7 @@
                 "cursorColor": "#7A1A1C",
                 "cursorShape": "emptyBox"
             },
-            "useAcrylic": true
+            "useAcrylic": false
         },
         "list":
         [
@@ -333,7 +332,7 @@
             },
             "tabRow":
             {
-                "background": "#0B0909D9",
+                "background": "#0B0909FF",
                 "unfocusedBackground": "#0B0909F0"
             },
             "window":
@@ -348,6 +347,6 @@
     ],
     "trimBlockSelection": true,
     "trimPaste": true,
-    "useAcrylicInTabRow": true,
+    "useAcrylicInTabRow": false,
     "warning.confirmCloseAllTabs": true
 }

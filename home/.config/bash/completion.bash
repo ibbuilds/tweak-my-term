@@ -4,7 +4,7 @@
 _ec_git_lazy() {
   . /mingw64/share/git/completion/git-completion.bash || return 1
   complete -o bashdefault -o default -o nospace -F __git_wrap__git_main git g
-  return 124                                     # ask bash / ble.sh to retry with it
+  return 124                                     # ask bash to retry with it
 }
 complete -o bashdefault -o default -o nospace -F _ec_git_lazy git g
 _eclipse_init pnpm pnpm completion bash

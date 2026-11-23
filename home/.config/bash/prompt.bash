@@ -169,7 +169,7 @@ _ec_prompt() {
   local -a jl; mapfile -t jl <<<"${ jobs -p; }"; local njobs=0 j
   for j in "${jl[@]}"; do [[ $j ]] && ((njobs++)); done
 
-  local meta= mlen=0 dur=
+  local meta= mlen=0 dur= ran=${_ec_t0:+1}
   if [[ $_ec_t0 ]]; then
     dur=$(( (${EPOCHREALTIME/./} - _ec_t0) / 1000 ))
     unset _ec_t0
@@ -193,7 +193,14 @@ _ec_prompt() {
     ((mlen += 5 + ${#ps} + (${#sig} ? ${#sig} + 1 : 0)))
   fi
 
-  _ec_git;  local git=$REPLY
+  # git status is one process (~30 ms on Windows). An empty Enter can't have
+  # changed anything, so it reuses the last result.
+  if [[ $ran || $PWD != "$_ec_gpwd" || -z $_ec_gpwd ]]; then
+    _ec_git; _ec_gseg=$REPLY _ec_gslen=$_ec_glen _ec_gpwd=$PWD
+  else
+    REPLY=$_ec_gseg _ec_glen=$_ec_gslen
+  fi
+  local git=$REPLY
   _ec_dir;  local dir=$REPLY
   local who= wlen=0
   if [[ $SSH_CONNECTION ]]; then
@@ -205,8 +212,7 @@ _ec_prompt() {
   local right= rtext=
   _ec_ctx; rtext=$REPLY
   local llen=$(( 3 + wlen + _ec_dlen + _ec_glen + mlen ))
-  _EC_RTEXT=$rtext                         # ble.sh draws it as its right prompt
-  if (( ! ${BLE_VERSION:+1}0 && ${#rtext} && COLUMNS > 0 && llen + ${#rtext} + 6 <= COLUMNS )); then
+  if (( ${#rtext} && COLUMNS > 0 && llen + ${#rtext} + 6 <= COLUMNS )); then
     # zero-width for readline: save cursor, jump right, draw, restore
     right="\[\e7\e[$(( COLUMNS - ${#rtext} - 1 ))G\e[38;2;110;98;100m${rtext}\e[0m\e8\]"
   fi
@@ -217,8 +223,6 @@ _ec_prompt() {
   local title=${PWD##*/}; [[ $PWD == "$HOME" ]] && title='~'
 
   local nl=$'\n'; [[ $_ec_first ]] || { nl=; _ec_first=1; }
-  # ble.sh draws its right prompt on PS1's first line, so the spacer goes out first.
-  [[ ${BLE_VERSION-} && $nl ]] && { printf '\n'; nl=; }
   PS1="\[\e]133;D;${status}\a\e]133;A\a\e]9;9;${REPLY}\a\e]0;${title:-/}\a\]"
   PS1+="${nl}${_EC_FRAME}╭─${_EC_R} ${who}${dir}${git}${meta}${_EC_R}${right}\n${_EC_FRAME}╰─${sym}${_EC_R} \[\e]133;B\a\]"
 }

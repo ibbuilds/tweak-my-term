@@ -1,5 +1,5 @@
 # Environment — loaded by every bash (interactive or not). No forks here.
-export USER=${USER:-$USERNAME}   # Git Bash leaves USER empty; ble.sh and tools expect it
+export USER=${USER:-$USERNAME}   # Git Bash leaves USER empty; tools expect it
 
 # Machine-specific paths (toolchains, SDKs) live in local.bash, kept out of the repo.
 [[ -f ~/.config/bash/local.bash ]] && . ~/.config/bash/local.bash
