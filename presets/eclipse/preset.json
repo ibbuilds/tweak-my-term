@@ -1,0 +1,285 @@
+{
+  "$schema": "../../schemas/preset.schema.json",
+  "name": "eclipse",
+  "title": "Eclipse",
+  "description": "Dark blood-moon look for Windows Terminal with Git Bash and Windows PowerShell: generated engraving-style background, ASCII cross dossier, one two-line prompt in both shells, fzf everywhere. Tuned for startup speed.",
+  "look": "look.json",
+  "screenshots": [
+    "screenshot.png"
+  ],
+  "os": {
+    "windows": {
+      "verified": "2026-11-23",
+      "requires": [
+        "windows-terminal",
+        "git-bash",
+        "powershell",
+        "fzf",
+        "fd",
+        "ripgrep",
+        "eza",
+        "bat",
+        "delta",
+        "zoxide",
+        "fastfetch",
+        "lazygit"
+      ],
+      "files": [
+        {
+          "kind": "write",
+          "from": "files/home/.bash_profile",
+          "to": "~/.bash_profile"
+        },
+        {
+          "kind": "write",
+          "from": "files/home/.bashrc",
+          "to": "~/.bashrc"
+        },
+        {
+          "kind": "write",
+          "from": "files/home/.config/bash/aliases.bash",
+          "to": "~/.config/bash/aliases.bash"
+        },
+        {
+          "kind": "write",
+          "from": "files/home/.config/bash/completion.bash",
+          "to": "~/.config/bash/completion.bash"
+        },
+        {
+          "kind": "write",
+          "from": "files/home/.config/bash/env.bash",
+          "to": "~/.config/bash/env.bash"
+        },
+        {
+          "kind": "write",
+          "from": "files/home/.config/bash/functions.bash",
+          "to": "~/.config/bash/functions.bash"
+        },
+        {
+          "kind": "write",
+          "from": "files/home/.config/bash/history.bash",
+          "to": "~/.config/bash/history.bash"
+        },
+        {
+          "kind": "write",
+          "from": "files/home/.config/bash/local.example.bash",
+          "to": "~/.config/bash/local.example.bash"
+        },
+        {
+          "kind": "write",
+          "from": "files/home/.config/bash/profile.bash",
+          "to": "~/.config/bash/profile.bash"
+        },
+        {
+          "kind": "write",
+          "from": "files/home/.config/bash/prompt.bash",
+          "to": "~/.config/bash/prompt.bash"
+        },
+        {
+          "kind": "write",
+          "from": "files/home/.config/bash/shell.bash",
+          "to": "~/.config/bash/shell.bash"
+        },
+        {
+          "kind": "write",
+          "from": "files/home/.config/bash/theme.bash",
+          "to": "~/.config/bash/theme.bash"
+        },
+        {
+          "kind": "write",
+          "from": "files/home/.config/bash/tools.bash",
+          "to": "~/.config/bash/tools.bash"
+        },
+        {
+          "kind": "write",
+          "from": "files/home/.config/bat/config",
+          "to": "~/.config/bat/config"
+        },
+        {
+          "kind": "write",
+          "from": "files/home/.config/eclipse/art/build-icons.sh",
+          "to": "~/.config/eclipse/art/build-icons.sh"
+        },
+        {
+          "kind": "write",
+          "from": "files/home/.config/eclipse/art/build.ps1",
+          "to": "~/.config/eclipse/art/build.ps1"
+        },
+        {
+          "kind": "write",
+          "from": "files/home/.config/eclipse/art/cross-icon.png",
+          "to": "~/.config/eclipse/art/cross-icon.png"
+        },
+        {
+          "kind": "write",
+          "from": "files/home/.config/eclipse/art/eclipse-art-v1.png",
+          "to": "~/.config/eclipse/art/eclipse-art-v1.png"
+        },
+        {
+          "kind": "write",
+          "from": "files/home/.config/eclipse/art/icon-cmd.png",
+          "to": "~/.config/eclipse/art/icon-cmd.png"
+        },
+        {
+          "kind": "write",
+          "from": "files/home/.config/eclipse/art/icon-devcmd.png",
+          "to": "~/.config/eclipse/art/icon-devcmd.png"
+        },
+        {
+          "kind": "write",
+          "from": "files/home/.config/eclipse/art/icon-devps.png",
+          "to": "~/.config/eclipse/art/icon-devps.png"
+        },
+        {
+          "kind": "write",
+          "from": "files/home/.config/eclipse/art/icon-powershell.png",
+          "to": "~/.config/eclipse/art/icon-powershell.png"
+        },
+        {
+          "kind": "write",
+          "from": "files/home/.config/eclipse/art/icons.js",
+          "to": "~/.config/eclipse/art/icons.js"
+        },
+        {
+          "kind": "write",
+          "from": "files/home/.config/eclipse/art/render.js",
+          "to": "~/.config/eclipse/art/render.js"
+        },
+        {
+          "kind": "write",
+          "from": "files/home/.config/eclipse/art/scene.js",
+          "to": "~/.config/eclipse/art/scene.js"
+        },
+        {
+          "kind": "write",
+          "from": "files/home/.config/eclipse/art/sigil.txt",
+          "to": "~/.config/eclipse/art/sigil.txt"
+        },
+        {
+          "kind": "write",
+          "from": "files/home/.config/eclipse/dossier.jsonc",
+          "to": "~/.config/eclipse/dossier.jsonc"
+        },
+        {
+          "kind": "write",
+          "from": "files/home/.config/eclipse/eclipse.ps1",
+          "to": "~/.config/eclipse/eclipse.ps1"
+        },
+        {
+          "kind": "write",
+          "from": "files/home/.config/git/eclipse.gitconfig",
+          "to": "~/.config/git/eclipse.gitconfig"
+        },
+        {
+          "kind": "write",
+          "from": "files/home/.config/git/git-prompt.sh",
+          "to": "~/.config/git/git-prompt.sh"
+        },
+        {
+          "kind": "write",
+          "from": "files/home/.config/lazygit/config.yml",
+          "to": "~/.config/lazygit/config.yml"
+        },
+        {
+          "kind": "write",
+          "from": "files/home/.inputrc",
+          "to": "~/.inputrc"
+        },
+        {
+          "kind": "merge-json",
+          "from": "files/windows-terminal/settings.json",
+          "to": "{wt-settings}"
+        },
+        {
+          "kind": "block",
+          "from": "blocks/ps-profile.ps1",
+          "to": "{ps-profile}"
+        },
+        {
+          "kind": "block",
+          "from": "blocks/gitconfig",
+          "to": "~/.gitconfig"
+        }
+      ],
+      "installs": [
+        {
+          "manager": "winget",
+          "id": "Microsoft.WindowsTerminal",
+          "tool": "windows-terminal"
+        },
+        {
+          "manager": "winget",
+          "id": "Git.Git",
+          "tool": "git-bash"
+        },
+        {
+          "manager": "winget",
+          "id": "junegunn.fzf",
+          "tool": "fzf"
+        },
+        {
+          "manager": "winget",
+          "id": "sharkdp.fd",
+          "tool": "fd"
+        },
+        {
+          "manager": "winget",
+          "id": "BurntSushi.ripgrep.MSVC",
+          "tool": "ripgrep"
+        },
+        {
+          "manager": "winget",
+          "id": "eza-community.eza",
+          "tool": "eza"
+        },
+        {
+          "manager": "winget",
+          "id": "sharkdp.bat",
+          "tool": "bat"
+        },
+        {
+          "manager": "winget",
+          "id": "dandavison.delta",
+          "tool": "delta"
+        },
+        {
+          "manager": "winget",
+          "id": "ajeetdsouza.zoxide",
+          "tool": "zoxide"
+        },
+        {
+          "manager": "winget",
+          "id": "Fastfetch-cli.Fastfetch",
+          "tool": "fastfetch"
+        },
+        {
+          "manager": "winget",
+          "id": "JesseDuffield.lazygit",
+          "tool": "lazygit"
+        }
+      ],
+      "fonts": [
+        "JetBrainsMono",
+        "NerdFontsSymbolsOnly"
+      ],
+      "checks": [
+        [
+          "bash",
+          "-n",
+          "~/.bashrc"
+        ],
+        [
+          "bash",
+          "-n",
+          "~/.config/bash/prompt.bash"
+        ],
+        [
+          "powershell",
+          "-NoProfile",
+          "-Command",
+          "$null=[System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path ~/.config/eclipse/eclipse.ps1),[ref]$null,[ref]$e); if($e){$e; exit 1}"
+        ]
+      ]
+    }
+  }
+}
