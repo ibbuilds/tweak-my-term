@@ -172,7 +172,7 @@ _ec_prompt() {
   local meta= mlen=0 dur= ran=${_ec_t0:+1}
   if [[ $_ec_t0 ]]; then
     dur=$(( (${EPOCHREALTIME/./} - _ec_t0) / 1000 ))
-    unset _ec_t0
+    _ec_t0=            # empty, not unset: PS0 only evaluates its offset when the variable exists
     if ((dur >= 2000)); then _ec_dur "$dur"; meta+=" ${_EC_MUTED}· ${REPLY}"; ((mlen += 3 + ${#REPLY})); fi
     ((dur >= 15000)) && printf '\a'
   else
@@ -230,5 +230,7 @@ _ec_prompt() {
 PROMPT_COMMAND=(_ec_prompt)
 declare -F __zoxide_hook >/dev/null && PROMPT_COMMAND+=(__zoxide_hook)   # zoxide learns dirs
 # PS0 runs as a command starts: stamp the clock (no fork) and mark output start.
+# _ec_t0 must stay set (empty when idle): bash skips the offset of an unset variable.
+_ec_t0=
 PS0='${_ec_t0:$((_ec_t0=${EPOCHREALTIME/./},0)):0}'$'\e]133;C\a'
 PS2="${_EC_MUTED}∙${_EC_R} "
