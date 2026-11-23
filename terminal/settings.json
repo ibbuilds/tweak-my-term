@@ -287,44 +287,6 @@
                 "hidden": false,
                 "icon": "%USERPROFILE%\\.config\\eclipse\\art\\icon-cmd.png",
                 "name": "Command Prompt"
-            },
-            {
-                "guid": "{e5337782-a0c1-5ceb-be80-d040d0308e7a}",
-                "hidden": false,
-                "icon": "%USERPROFILE%\\.config\\eclipse\\art\\icon-devcmd.png",
-                "name": "Developer Command Prompt for VS 2022",
-                "source": "Windows.Terminal.VisualStudio"
-            },
-            {
-                "guid": "{4e0238de-75e3-5000-b45a-5a7fbf9b2535}",
-                "hidden": false,
-                "icon": "%USERPROFILE%\\.config\\eclipse\\art\\icon-devps.png",
-                "name": "Developer PowerShell for VS 2022",
-                "source": "Windows.Terminal.VisualStudio"
-            },
-            {
-                "guid": "{b453ae62-4e3d-5e58-b989-0a998ec441b8}",
-                "hidden": true,
-                "name": "Azure Cloud Shell",
-                "source": "Windows.Terminal.Azure"
-            },
-            {
-                "guid": "{a0f49eb5-8045-5a18-981b-57956ddcaf85}",
-                "hidden": true,
-                "name": "Developer Command Prompt for VS 2019",
-                "source": "Windows.Terminal.VisualStudio"
-            },
-            {
-                "guid": "{94cf2322-58e8-5f9d-8d0d-dcf8fff57a64}",
-                "hidden": true,
-                "name": "Developer PowerShell for VS 2019",
-                "source": "Windows.Terminal.VisualStudio"
-            },
-            {
-                "guid": "{b1dbc848-7bbe-5939-920d-e4a865c254cb}",
-                "hidden": true,
-                "name": "Developer Command Prompt for VS 2017",
-                "source": "Windows.Terminal.VisualStudio"
             }
         ]
     },

@@ -32,24 +32,31 @@ $script:EcCache  = Join-Path $HOME '.cache\eclipse'
 # ── line editing: PSReadLine 2.4 (history predictions, palette colours) ─────────
 Import-Module PSReadLine -MinimumVersion 2.4 -ErrorAction SilentlyContinue
 $psrl = Get-Module PSReadLine
-if ($psrl -and $psrl.Version -ge [version]'2.2' -and -not [Console]::IsOutputRedirected) {   # predictions need a real console
+# Windows PowerShell ships PSReadLine 2.0, which has no predictions. Newer:
+#   Install-Module PSReadLine -Scope CurrentUser -Force
+$EcPredict = $psrl -and $psrl.Version -ge [version]'2.2'
+if ($EcPredict -and -not [Console]::IsOutputRedirected) {   # predictions need a real console
   Set-PSReadLineOption -PredictionSource History -PredictionViewStyle InlineView
 }
 Set-PSReadLineOption -EditMode Windows -BellStyle None -HistoryNoDuplicates `
   -HistorySearchCursorMovesToEnd -MaximumHistoryCount 20000 -ContinuationPrompt "$($EC.Muted)∙$($EC.R) "
-Set-PSReadLineOption -Colors @{
+$EcColors = @{
   Command = "$E[38;2;242;238;234m"; Parameter = "$E[38;2;154;142;143m"; Operator = "$E[38;2;110;98;100m"
   Variable = "$E[38;2;194;146;74m"; String = "$E[38;2;127;145;114m"; Number = "$E[38;2;194;146;74m"
   Type = "$E[38;2;133;151;173m"; Member = "$E[38;2;216;210;207m"; Keyword = "$E[38;2;224;32;30m"
   Comment = "$E[38;2;110;98;100m"; Default = "$E[38;2;216;210;207m"; Error = "$E[4;38;2;224;32;30m"
   Emphasis = "$E[1;38;2;224;32;30m"; Selection = "$E[48;2;77;18;22m"
-  InlinePrediction = "$E[38;2;90;78;80m"; ListPrediction = "$E[38;2;154;142;143m"
-  ListPredictionSelected = "$E[48;2;77;18;22m"
 }
+if ($EcPredict) {
+  $EcColors += @{ InlinePrediction = "$E[38;2;90;78;80m"; ListPrediction = "$E[38;2;154;142;143m"
+                  ListPredictionSelected = "$E[48;2;77;18;22m" }
+}
+Set-PSReadLineOption -Colors $EcColors
+Remove-Variable EcColors
 Set-PSReadLineKeyHandler -Key UpArrow   -Function HistorySearchBackward   # prefix search, like bash
 Set-PSReadLineKeyHandler -Key DownArrow -Function HistorySearchForward
 Set-PSReadLineKeyHandler -Key Tab       -Function MenuComplete
-Set-PSReadLineKeyHandler -Key F2        -Function SwitchPredictionView    # inline ⇄ list
+if ($EcPredict) { Set-PSReadLineKeyHandler -Key F2 -Function SwitchPredictionView }   # inline ⇄ list
 Set-PSReadLineKeyHandler -Chord 'Ctrl+RightArrow' -Function ForwardWord   # accept prediction word by word
 # Transient prompt (as in bash): on Enter the two-line prompt collapses to `❯ cmd`,
 # so scrollback reads as commands and output. Incomplete input just continues.

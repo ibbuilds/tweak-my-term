@@ -1,0 +1,46 @@
+# Git + delta in the Eclipse palette. Include it from your ~/.gitconfig:
+#   git config --global include.path "~/.config/git/eclipse.gitconfig"
+[core]
+	pager = delta
+[interactive]
+	diffFilter = delta --color-only
+[diff]
+	colorMoved = default
+	algorithm = histogram
+[alias]
+	lg = "log --graph --format='%C(#E0201E)%h%C(reset) %C(#D8D2CF)%s%C(reset) %C(#6E6264)%cr · %an%C(reset)%C(auto)%d'"
+
+# delta: syntax colours follow the terminal (ansi theme).
+[delta]
+	navigate = true
+	dark = true
+	syntax-theme = ansi
+	line-numbers = true
+	hyperlinks = true
+	hyperlinks-file-link-format = "vscode://file/{path}:{line}"
+	file-style = bold "#F2EEEA"
+	file-decoration-style = "#B3141B" ul
+	file-added-label = [+]
+	file-removed-label = [-]
+	file-modified-label = [~]
+	hunk-header-style = file line-number syntax
+	hunk-header-decoration-style = "#3A1214" box
+	hunk-header-file-style = "#9A8E8F"
+	hunk-header-line-number-style = "#C2924A"
+	minus-style = syntax "#2A0A0C"
+	minus-emph-style = syntax "#5C0A0D"
+	minus-non-emph-style = syntax "#2A0A0C"
+	plus-style = syntax "#141A10"
+	plus-emph-style = syntax "#2A3520"
+	plus-non-emph-style = syntax "#141A10"
+	line-numbers-minus-style = "#B3141B"
+	line-numbers-plus-style = "#7F9172"
+	line-numbers-zero-style = "#3E3436"
+	line-numbers-left-style = "#2A1F20"
+	line-numbers-right-style = "#2A1F20"
+	commit-style = raw
+	commit-decoration-style = "#B3141B" box
+	blame-palette = "#0B0909 #141011"
+	map-styles = bold purple => syntax "#1E1424", bold cyan => syntax "#101C1C"
+	zero-style = syntax
+	whitespace-error-style = "#E0201E" reverse
