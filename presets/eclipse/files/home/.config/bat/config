@@ -1,4 +1,0 @@
-# bat — theme/style come from BAT_THEME / BAT_STYLE (ansi = follows the terminal palette).
---italic-text=always
---map-syntax=*.jsonc:JSON
---map-syntax=.env*:Bash
