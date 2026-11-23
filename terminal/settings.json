@@ -1,0 +1,391 @@
+{
+    "$help": "https://aka.ms/terminal-documentation",
+    "$schema": "https://aka.ms/terminal-profiles-schema",
+    "actions":
+    [
+        {
+            "command": "find",
+            "id": "User.find"
+        },
+        {
+            "command":
+            {
+                "action": "copy",
+                "singleLine": false
+            },
+            "id": "User.copy"
+        },
+        {
+            "command":
+            {
+                "action": "newTab",
+                "profile": "{56bdf882-63c4-4ded-ab5f-fa0835746798}"
+            },
+            "id": "User.newTab.bash"
+        },
+        {
+            "command": "paste",
+            "id": "User.paste"
+        },
+        {
+            "command":
+            {
+                "action": "splitPane",
+                "split": "auto",
+                "splitMode": "duplicate"
+            },
+            "id": "User.split.auto"
+        },
+        {
+            "command":
+            {
+                "action": "splitPane",
+                "split": "right",
+                "splitMode": "duplicate"
+            },
+            "id": "User.split.right"
+        },
+        {
+            "command":
+            {
+                "action": "splitPane",
+                "split": "down",
+                "splitMode": "duplicate"
+            },
+            "id": "User.split.down"
+        },
+        {
+            "command": "togglePaneZoom",
+            "id": "User.zoom"
+        },
+        {
+            "command":
+            {
+                "action": "scrollToMark",
+                "direction": "previous"
+            },
+            "id": "User.mark.prev"
+        },
+        {
+            "command":
+            {
+                "action": "scrollToMark",
+                "direction": "next"
+            },
+            "id": "User.mark.next"
+        },
+        {
+            "command":
+            {
+                "action": "clearBuffer",
+                "clear": "all"
+            },
+            "id": "User.clear"
+        },
+        {
+            "command": "toggleFocusMode",
+            "id": "User.focus"
+        },
+        {
+            "command":
+            {
+                "action": "sendInput",
+                "input": "lazygit\r"
+            },
+            "id": "User.lazygit",
+            "name": "lazygit"
+        },
+        {
+            "command": "toggleBroadcastInput",
+            "id": "User.broadcast"
+        },
+        {
+            "command":
+            {
+                "action": "quakeMode"
+            },
+            "id": "User.quake"
+        },
+        {
+            "command":
+            {
+                "action": "selectOutput",
+                "direction": "prev"
+            },
+            "id": "User.select.output"
+        },
+        {
+            "command":
+            {
+                "action": "selectCommand",
+                "direction": "prev"
+            },
+            "id": "User.select.command"
+        }
+    ],
+    "alwaysShowNotificationIcon": false,
+    "alwaysShowTabs": true,
+    "centerOnLaunch": true,
+    "copyFormatting": "none",
+    "copyOnSelect": false,
+    "defaultProfile": "{56bdf882-63c4-4ded-ab5f-fa0835746798}",
+    "disableAnimations": true,
+    "firstWindowPreference": "persistedLayoutAndContent",
+    "initialCols": 150,
+    "initialRows": 40,
+    "keybindings":
+    [
+        {
+            "id": "User.clear",
+            "keys": "ctrl+shift+k"
+        },
+        {
+            "id": "User.copy",
+            "keys": "ctrl+c"
+        },
+        {
+            "id": "User.select.output",
+            "keys": "ctrl+shift+o"
+        },
+        {
+            "id": "User.zoom",
+            "keys": "alt+z"
+        },
+        {
+            "id": "User.paste",
+            "keys": "ctrl+shift+v"
+        },
+        {
+            "id": "User.split.down",
+            "keys": "alt+shift+minus"
+        },
+        {
+            "id": "User.copy",
+            "keys": "ctrl+shift+c"
+        },
+        {
+            "id": "User.paste",
+            "keys": "ctrl+v"
+        },
+        {
+            "id": "User.find",
+            "keys": "ctrl+shift+f"
+        },
+        {
+            "id": "User.split.auto",
+            "keys": "alt+shift+d"
+        },
+        {
+            "id": "User.split.right",
+            "keys": "alt+shift+plus"
+        },
+        {
+            "id": "User.newTab.bash",
+            "keys": "ctrl+shift+t"
+        },
+        {
+            "id": "User.mark.prev",
+            "keys": "ctrl+up"
+        },
+        {
+            "id": "User.mark.next",
+            "keys": "ctrl+down"
+        },
+        {
+            "id": "User.focus",
+            "keys": "ctrl+shift+enter"
+        },
+        {
+            "id": "User.lazygit",
+            "keys": "ctrl+shift+g"
+        },
+        {
+            "id": "User.broadcast",
+            "keys": "ctrl+alt+b"
+        },
+        {
+            "id": "User.quake",
+            "keys": "win+sc(41)"
+        },
+        {
+            "id": "User.select.command",
+            "keys": "ctrl+shift+u"
+        }
+    ],
+    "launchMode": "default",
+    "minimizeToNotificationArea": false,
+    "newTabMenu":
+    [
+        {
+            "type": "remainingProfiles"
+        }
+    ],
+    "newTabPosition": "afterLastTab",
+    "profiles":
+    {
+        "defaults":
+        {
+            "adjustIndistinguishableColors": "indexed",
+            "antialiasingMode": "grayscale",
+            "autoMarkPrompts": true,
+            "backgroundImage": "%USERPROFILE%\\.config\\eclipse\\art\\eclipse-art-v1.png",
+            "backgroundImageAlignment": "topRight",
+            "backgroundImageOpacity": 0.9,
+            "backgroundImageStretchMode": "uniformToFill",
+            "bellStyle": "taskbar",
+            "closeOnExit": "graceful",
+            "colorScheme": "Eclipse",
+            "cursorShape": "filledBox",
+            "experimental.pixelShaderPath": "%USERPROFILE%\\.config\\eclipse\\shaders\\eclipse.hlsl",
+            "experimental.repositionCursorWithMouse": true,
+            "font":
+            {
+                "cellHeight": "1.25",
+                "face": "JetBrains Mono, Symbols Nerd Font Mono",
+                "features":
+                {
+                    "calt": 1,
+                    "liga": 1
+                },
+                "size": 12,
+                "weight": "normal"
+            },
+            "historySize": 50000,
+            "intenseTextStyle": "all",
+            "opacity": 68,
+            "padding": "24, 16, 24, 16",
+            "scrollbarState": "hidden",
+            "snapOnInput": true,
+            "unfocusedAppearance":
+            {
+                "cursorColor": "#7A1A1C",
+                "cursorShape": "emptyBox"
+            },
+            "useAcrylic": true
+        },
+        "list":
+        [
+            {
+                "commandline": "\"C:\\Program Files\\Git\\usr\\bin\\bash.exe\" -i",
+                "guid": "{56bdf882-63c4-4ded-ab5f-fa0835746798}",
+                "hidden": false,
+                "icon": "%USERPROFILE%\\.config\\eclipse\\art\\cross-icon.png",
+                "name": "Git Bash",
+                "pathTranslationStyle": "msys2",
+                "startingDirectory": "%USERPROFILE%",
+                "tabTitle": null
+            },
+            {
+                "commandline": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -NoLogo",
+                "guid": "{61c54bbd-c2c6-5271-96e7-009a87ff44bf}",
+                "hidden": false,
+                "icon": "%USERPROFILE%\\.config\\eclipse\\art\\icon-powershell.png",
+                "name": "Windows PowerShell"
+            },
+            {
+                "guid": "{0caa0dad-35be-5f56-a8ff-afceeeaa6101}",
+                "hidden": false,
+                "icon": "%USERPROFILE%\\.config\\eclipse\\art\\icon-cmd.png",
+                "name": "Command Prompt"
+            },
+            {
+                "guid": "{e5337782-a0c1-5ceb-be80-d040d0308e7a}",
+                "hidden": false,
+                "icon": "%USERPROFILE%\\.config\\eclipse\\art\\icon-devcmd.png",
+                "name": "Developer Command Prompt for VS 2022",
+                "source": "Windows.Terminal.VisualStudio"
+            },
+            {
+                "guid": "{4e0238de-75e3-5000-b45a-5a7fbf9b2535}",
+                "hidden": false,
+                "icon": "%USERPROFILE%\\.config\\eclipse\\art\\icon-devps.png",
+                "name": "Developer PowerShell for VS 2022",
+                "source": "Windows.Terminal.VisualStudio"
+            },
+            {
+                "guid": "{b453ae62-4e3d-5e58-b989-0a998ec441b8}",
+                "hidden": true,
+                "name": "Azure Cloud Shell",
+                "source": "Windows.Terminal.Azure"
+            },
+            {
+                "guid": "{a0f49eb5-8045-5a18-981b-57956ddcaf85}",
+                "hidden": true,
+                "name": "Developer Command Prompt for VS 2019",
+                "source": "Windows.Terminal.VisualStudio"
+            },
+            {
+                "guid": "{94cf2322-58e8-5f9d-8d0d-dcf8fff57a64}",
+                "hidden": true,
+                "name": "Developer PowerShell for VS 2019",
+                "source": "Windows.Terminal.VisualStudio"
+            },
+            {
+                "guid": "{b1dbc848-7bbe-5939-920d-e4a865c254cb}",
+                "hidden": true,
+                "name": "Developer Command Prompt for VS 2017",
+                "source": "Windows.Terminal.VisualStudio"
+            }
+        ]
+    },
+    "schemes":
+    [
+        {
+            "background": "#0B0909",
+            "black": "#1A1415",
+            "blue": "#5E7186",
+            "brightBlack": "#6E6264",
+            "brightBlue": "#8597AD",
+            "brightCyan": "#92B0AD",
+            "brightGreen": "#A3B394",
+            "brightPurple": "#A391B3",
+            "brightRed": "#E0201E",
+            "brightWhite": "#F2EEEA",
+            "brightYellow": "#DDB26E",
+            "cursorColor": "#F2201C",
+            "cyan": "#6A8C8A",
+            "foreground": "#D8D2CF",
+            "green": "#7F9172",
+            "name": "Eclipse",
+            "purple": "#7E6A8F",
+            "red": "#B3141B",
+            "selectionBackground": "#4D1216",
+            "white": "#B8AFAC",
+            "yellow": "#C2924A"
+        }
+    ],
+    "showTabsInTitlebar": true,
+    "snapToGridOnResize": true,
+    "tabWidthMode": "equal",
+    "theme": "Eclipse",
+    "themes":
+    [
+        {
+            "name": "Eclipse",
+            "tab":
+            {
+                "background": "#3A1216C0",
+                "iconStyle": "monochrome",
+                "showCloseButton": "hover",
+                "unfocusedBackground": "#00000000"
+            },
+            "tabRow":
+            {
+                "background": "#0B0909D9",
+                "unfocusedBackground": "#0B0909F0"
+            },
+            "window":
+            {
+                "applicationTheme": "dark",
+                "experimental.rainbowFrame": false,
+                "frame": "#4A0E12FF",
+                "unfocusedFrame": "#161112FF",
+                "useMica": false
+            }
+        }
+    ],
+    "trimBlockSelection": true,
+    "trimPaste": true,
+    "useAcrylicInTabRow": true,
+    "warning.confirmCloseAllTabs": true
+}

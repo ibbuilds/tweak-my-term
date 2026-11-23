@@ -1,0 +1,48 @@
+# Readline — zsh-grade editing for bash. Git for Windows' defaults first.
+$include /etc/inputrc
+
+set bell-style none
+set editing-mode emacs
+set enable-bracketed-paste on
+set echo-control-characters off
+set blink-matching-paren on
+
+# Completion: case-insensitive, -/_ interchangeable, coloured, one Tab shows all.
+set completion-ignore-case on
+set completion-map-case on
+set show-all-if-ambiguous on
+set show-all-if-unmodified on
+set menu-complete-display-prefix on
+set colored-stats on
+set colored-completion-prefix on
+set visible-stats on
+set mark-symlinked-directories on
+set skip-completed-text on
+set page-completions off
+set completion-query-items 250
+set completion-display-width 0
+
+# History
+set history-preserve-point on
+set revert-all-at-newline on
+
+$if mode=emacs
+  # Tab cycles through matches after listing them (zsh menu-select feel).
+  TAB: menu-complete
+  "\e[Z": menu-complete-backward          # Shift-Tab
+  # Up/Down search history by what's already typed.
+  "\e[A": history-search-backward
+  "\e[B": history-search-forward
+  "\eOA": history-search-backward
+  "\eOB": history-search-forward
+  # Word motion / deletion like an editor.
+  "\e[1;5C": forward-word                 # Ctrl-Right
+  "\e[1;5D": backward-word                # Ctrl-Left
+  "\C-h": backward-kill-word              # Ctrl-Backspace
+  "\e[3;5~": kill-word                    # Ctrl-Delete
+  "\e[H": beginning-of-line
+  "\e[F": end-of-line
+  "\e[3~": delete-char
+  # Alt-. inserts last argument; Alt-e edits the command in $EDITOR.
+  "\ee": edit-and-execute-command
+$endif

@@ -1,0 +1,26 @@
+# lazygit — ECLIPSE palette (same roles as the Windows Terminal scheme and fzf).
+gui:
+  border: single # sharp edges, like fzf
+  nerdFontsVersion: "3"
+  showRandomTip: false
+  showCommandLog: false
+  showBottomLine: true
+  theme:
+    activeBorderColor: ["#E0201E", bold]
+    inactiveBorderColor: ["#3A2A2C"]
+    searchingActiveBorderColor: ["#C2924A", bold]
+    optionsTextColor: ["#6E6264"]
+    selectedLineBgColor: ["#2A0E11"]
+    inactiveViewSelectedLineBgColor: ["#1C0C0E"]
+    cherryPickedCommitFgColor: ["#F2EEEA"]
+    cherryPickedCommitBgColor: ["#5C0A0D"]
+    markedBaseCommitFgColor: ["#F2EEEA"]
+    markedBaseCommitBgColor: ["#3A2A2C"]
+    unstagedChangesColor: ["#E0201E"]
+    defaultFgColor: ["#D8D2CF"]
+    authorColors:
+      "*": "#9A8E8F"
+disableStartupPopups: true
+git:
+  diffRenderers:
+    - command: delta --dark --paging=never
