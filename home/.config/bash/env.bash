@@ -20,8 +20,11 @@ export BAT_STYLE='numbers,changes,header-filename,grid'
 export MANPAGER="sh -c 'col -bx | bat -l man -p'"
 export MANROFFOPT=-c
 
-# Drop duplicate PATH entries (Windows + Git's launcher repeat ~20 of them); every
-# command lookup walks PATH, so a shorter one is faster. Pure bash, no forks.
+# Drop duplicate and missing PATH entries, and /bin (the same folder as /usr/bin
+# in Git Bash). Every command lookup and command-name completion walks PATH, so a
+# shorter one is faster. Pure bash, no forks.
 _p=; _IFS=$IFS; IFS=:
-for _d in $PATH; do [[ -n $_d && ":$_p:" != *":$_d:"* ]] && _p+=${_p:+:}$_d; done
+for _d in $PATH; do
+  [[ -n $_d && $_d != /bin && ":$_p:" != *":$_d:"* && -d $_d ]] && _p+=${_p:+:}$_d
+done
 IFS=$_IFS; export PATH=$_p; unset _p _d _IFS

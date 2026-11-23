@@ -3,7 +3,11 @@
 # Loaded --noattach from ~/.bashrc and attached as the very last step.
 # Disable for one shell with ECLIPSE_NOBLE=1.
 
-bleopt complete_auto_delay=120          # suggestions appear after a short pause
+# Inline suggestions come from history only, with no delay. Suggestions built from
+# completion (command names, files) scan every PATH folder: ~140 ms per keystroke on
+# Windows, during which bash cannot read input, so typing stalls. Tab still completes.
+bleopt complete_auto_delay=1
+bleopt complete_auto_complete_opts=syntax-disabled
 bleopt complete_menu_style=align-nowrap
 bleopt highlight_timeout_sync=50 highlight_timeout_async=2000
 bleopt exec_errexit_mark=               # our prompt already shows exit status
