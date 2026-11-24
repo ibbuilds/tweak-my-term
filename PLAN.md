@@ -483,6 +483,15 @@ prompt, a picture):
    the screenshot holds up next to the reference.
 11. **Prove it on varied requests** (vaporwave, an anime theme, a calm minimal one) on the real
    machine, each iterated until it holds up.
+12. **Blind trials test the workflow, not the developer.** A fresh agent with no context gets
+   only the repo and a user request, follows `skills/setup/SKILL.md` on the real machine, and
+   returns its final screenshot plus a friction log (every unclear step, failing command,
+   wrong fact, hand-written gap). Each finding becomes a fix in the engine, kit, catalog or
+   skill, with tests; then the next trial uses a different request, terminal and layout.
+   Hand-built looks by the developer prove nothing about the workflow.
+   Trial 1 (minimal marble, WezTerm, 2026-11-24): verify passed a broken Lua config, detect
+   missed off-PATH installs, no mono palette, no subject placement, no round carry-over,
+   window left empty, old prompt kept; all fixed. Trial 2: cyberpunk dashboard in WT.
 
 ## 6. Risks
 
