@@ -26,7 +26,10 @@ WM, tools) can't tell you that; the screenshots can. So you search, then you loo
 3. **Look at the screenshots.** `tmt inspire <same words> --limit 12 --save all <run>/inspire/ --crop`
    downloads them (local reference only). Results marked `seen:` were looked at before:
    their terminals are cut out (`rice-<id>-t1.png`...), so judge those crops. For the
-   others, open each image and find the terminal window(s). Most screenshots are whole desktops: bars, docks, wallpaper, browsers, music
+   others, open each image and find the terminal window(s). Results marked `study: n/5`
+   were judged in the design study: the score rates the terminal part, `build:` says how
+   to rebuild it with free tools, and the full per-element notes are in
+   `catalog/inspiration/design-study.json`. Prefer 5/5 references. Most screenshots are whole desktops: bars, docks, wallpaper, browsers, music
    widgets. Judge only what lives inside the terminal window, plus how the window sits on
    the screen if the user wants that too. Judge layout examples on arrangement only and
    style examples on look only. Skip shots where the terminal is tiny, hidden, or not the

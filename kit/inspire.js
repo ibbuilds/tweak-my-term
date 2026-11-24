@@ -153,6 +153,22 @@ function withSeen(entries, list = loadSeen()) {
   return entries;
 }
 
+// The design study (catalog/inspiration/design-study.json): per-element notes on the terminal
+// part, a 1-5 quality judgment, why it works and how to build it. Joined as `entry.study`.
+const STUDY = path.join(__dirname, '..', 'catalog', 'inspiration', 'design-study.json');
+
+function loadStudy(file = process.env.TMT_STUDY_FILE || STUDY) {
+  const data = readJson(file);
+  return data && Array.isArray(data.entries) ? data.entries : [];
+}
+
+/** Attach design-study notes to entries as `study`; entries without one get null. */
+function withStudy(entries, list = loadStudy()) {
+  const by = new Map(list.map((s) => [s.id, s]));
+  for (const e of entries) e.study = by.get(e.id) || null;
+  return entries;
+}
+
 const shows = (s) => [...new Set(s.terminals.flatMap((t) => t.shows || []))];
 
 // "complexity" spec: "4", "4+", "2-3", "high" (4+), "low" (1-2).
@@ -235,7 +251,7 @@ async function load(opts = {}) {
   }
 
   function result(raw, info) {
-    const entries = withSeen(raw.map(normalize));
+    const entries = withStudy(withSeen(raw.map(normalize)));
     return { entries, count: raw.length, seen: entries.filter((e) => e.seen).length, ...info };
   }
 }
@@ -303,7 +319,7 @@ const MOODS = {
 
 const THEMES = new Set(['tokyonight', 'rosepine', 'onedark', 'onelight', 'gruvbox', 'catppuccin', 'solarized', 'everforest', 'kanagawa', 'oxocarbon', 'palenight']);
 const OS_WORDS = { mac: 'macos', macos: 'macos', osx: 'macos', macbook: 'macos', win: 'windows', win10: 'windows', win11: 'windows', windows: 'windows', linux: 'linux' };
-const FIELD_WEIGHT = { colorscheme: 3, seen: 2.5, tools: 2, wm: 2, distro: 1.5, title: 1.5, os: 1.5 };
+const FIELD_WEIGHT = { colorscheme: 3, seen: 2.5, study: 2.5, tools: 2, wm: 2, distro: 1.5, title: 1.5, os: 1.5 };
 
 // Words about how much is on screen; matched against the screenshot's complexity when it was seen.
 const COMPLEXITY_WORDS = {
@@ -355,7 +371,8 @@ function fieldsOf(e) {
   let f = indexCache.get(e);
   if (!f) {
     f = { colorscheme: tokenSet(e.colorscheme), tools: tokenSet(...e.tools), wm: tokenSet(e.wm), distro: tokenSet(e.distro), title: tokenSet(e.title), os: new Set([e.os]),
-      seen: e.seen ? tokenSet(...e.seen.mood, e.seen.layout, ...shows(e.seen)) : new Set() };
+      seen: e.seen ? tokenSet(...e.seen.mood, e.seen.layout, ...shows(e.seen)) : new Set(),
+      study: e.study ? tokenSet(...(e.study.mood || [])) : new Set() };
     indexCache.set(e, f);
   }
   return f;
@@ -608,7 +625,8 @@ function rank(entries, query, opts = {}) {
     const recency = (Date.parse(e.date) - t0) / span || 0;
     p.rank = p.s.relevance * 10 + 1.5 * Math.log1p(Math.max(0, e.score)) + 1.5 * recency + p.fm.length * (exact ? 0 : 8)
       + (filters.os === 'windows' ? (e.os === 'windows' ? 6 : e.portable ? 2 : 0) : 0)
-      + (e.seen ? FOCUS_BOOST[e.seen.focus] || 0 : 0);
+      + (e.seen ? FOCUS_BOOST[e.seen.focus] || 0 : 0)
+      + (e.study ? 3 * (e.study.quality - 3) : 0); // judged gorgeous (5) beats merely tagged
   }
   if (sort !== 'relevance') for (const p of pool) if (p.e.seen && p.e.seen.focus === 'other') p.sink = true;
   if (sort === 'new') for (const p of pool) p.rank = (Date.parse(p.e.date) || 0) + p.fm.length * (exact ? 0 : 1e13);
@@ -834,6 +852,10 @@ function formatResults(r) {
       if (t.length) lines.push(`   terminals: ${t.map((w, j) => `t${j + 1} [${w.box.join(',')}] ${w.shows.join('+')}${(w.panes || 1) > 1 ? ` ${w.panes} panes` : ''}`).join(' | ')}`);
       lines.push(`   note: ${x.seen.note}`);
     }
+    if (x.study) {
+      lines.push(`   study: ${x.study.quality}/5; ${x.study.whyItWorks}`);
+      if (x.study.build) lines.push(`   build: ${x.study.build}`);
+    }
   });
   if (r.notes.length) lines.push('', ...r.notes.map((n) => `Note: ${n}`));
   lines.push('', ATTRIBUTION);
@@ -898,5 +920,5 @@ async function main(argv = []) {
 
 module.exports = {
   DATA_URL, ATTRIBUTION, TERMINALS, SHELLS, MOODS,
-  load, normalize, normalizeTools, withSeen, loadSeen, cropTerminals, formatResults, withParts, toolsOf, CONTENTS, rank, search, searchDetailed, facets, facetsOf, saveImage, saveAll, parseQuery, parseArgs, main,
+  load, normalize, normalizeTools, withSeen, loadSeen, withStudy, loadStudy, cropTerminals, formatResults, withParts, toolsOf, CONTENTS, rank, search, searchDetailed, facets, facetsOf, saveImage, saveAll, parseQuery, parseArgs, main,
 };

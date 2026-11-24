@@ -314,7 +314,7 @@ test('cli: tmt inspire cozy --json has the documented shape', () => {
   assert.strictEqual(j.saved, null);
   assert.strictEqual(j.attribution, 'Data: awesome-dotfiles (r/unixporn), links to original posts.');
   assert.deepStrictEqual(j.results.map((x) => x.id), ['fx0001', 'fx0003', 'fx0007', 'fx0011', 'fx0013', 'fx0012'], 'varied: Catppuccin and Hyprland do not repeat while others match');
-  assert.deepStrictEqual(Object.keys(j.results[0]), ['id', 'title', 'url', 'author', 'image', 'images', 'repo', 'wm', 'distro', 'os', 'colorscheme', 'tools', 'score', 'date', 'portable', 'seen', 'relevance', 'exact', 'why']);
+  assert.deepStrictEqual(Object.keys(j.results[0]), ['id', 'title', 'url', 'author', 'image', 'images', 'repo', 'wm', 'distro', 'os', 'colorscheme', 'tools', 'score', 'date', 'portable', 'seen', 'study', 'relevance', 'exact', 'why']);
   assert.strictEqual(j.results[0].image, 'https://example.invalid/img/fx0001.png');
   assert.strictEqual(j.results[0].repo, 'https://github.com/example-user-01/dotfiles');
 });
