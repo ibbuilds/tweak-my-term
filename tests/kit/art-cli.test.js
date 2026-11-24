@@ -171,6 +171,24 @@ test('treat: fit + dim lowers luminance at the new size; --for-text makes the pa
   assert.match(art('treat', 't1.png').stderr, /usage: tmt art treat/);
 });
 
+test('treat: --align, --focus and --offset move the subject; they need --fit and say so', () => {
+  fs.writeFileSync(path.join(tmp, 'wide.png'), png.encode(H.blocks(600, 200, [[0, 0, 200, 200, '#FF0000'], [200, 0, 200, 200, '#00FF00'], [400, 0, 200, 200, '#0000FF']])));
+  const mid = (f) => px(decode(f), 50, 50);
+  ok('treat', 'wide.png', 'a1.png', '--fit', '100x100', '--mode', 'cover', '--align', 'right,center');
+  assert.deepStrictEqual(mid('a1.png'), [0, 0, 255, 255]);
+  ok('treat', 'wide.png', 'a2.png', '--fit', '100x100', '--focus', '0.1,0.5');
+  assert.deepStrictEqual(mid('a2.png'), [255, 0, 0, 255]);
+  const o = j('treat', 'wide.png', 'a3.png', '--fit', '200x200', '--mode', 'contain', '--offset', '0.5,0');
+  assert.deepStrictEqual(px(decode('a3.png'), 100, 10), [0, 255, 0, 255]);
+  assert.deepStrictEqual(px(decode('a3.png'), 100, 150), [0, 0, 0, 255]);
+  assert.deepStrictEqual(o.steps[0].offset, [0.5, 0]);
+  assert.match(art('treat', 'wide.png', 'x.png', '--align', 'right').stderr, /--align needs --fit WxH/);
+  assert.match(art('treat', 'wide.png', 'x.png', '--fit', '100x100', '--focus', '2,0').stderr, /--focus expects X,Y as fractions from 0 to 1/);
+  assert.match(art('treat', 'wide.png', 'x.png', '--fit', '100x100', '--offset', '0.5').stderr, /--offset expects X,Y/);
+  assert.match(art('treat', 'wide.png', 'x.png', '--fit', '100x100', '--offset', '0,0').stderr, /--offset only applies to --mode contain/);
+  assert.match(ok('treat', 'wide.png', 'x.png', '--fit', '600x200', '--align', 'left').stdout, /--align has nothing to move/);
+});
+
 test('ascii: writes art whose lines are exactly --cols wide; prints to stdout without --out', () => {
   ok('scene', 's.png', '--preset', 'night-ocean', '--width', '300', '--height', '200');
   const o = j('ascii', 's.png', '--cols', '30', '--charset', 'braille', '--out', 'logo.txt');

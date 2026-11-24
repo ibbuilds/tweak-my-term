@@ -64,7 +64,9 @@ width (logs, wide tables, a multiplexer with a right pane). Force a choice with
 
 Act on the composition before reaching for more veil:
 - Subject in the left half (`focalInTextZone`): align the image right, mirror it, or crop
-  so the subject moves into the right third (`backgroundImageAlignment` in WT,
+  so the subject moves into the right third (`tmt art treat ... --fit WxH --align right,center`,
+  or `--focus 0.7,0.4` to keep that point of the source at the window center; `--offset x,y`
+  places a `--mode contain` image on its canvas; all need `--fit`) (`backgroundImageAlignment` in WT,
   `background` in WezTerm, `background_image_layout` in kitty).
 - Bright everywhere: a darker frame of the same subject, a lower image opacity, or the
   light palette mode fits better than a heavy veil.

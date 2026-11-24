@@ -18,11 +18,12 @@ const HELP = `tmt art: build the visual anchor, the background and the palette
 
   tmt art scene <out.png> [--preset name] [--seed n] [--width w --height h] [--palette look.json|scheme-file]
       paint a generated scene (presets: ${Object.keys(scene.presets).join(', ')}); same seed, same pixels
-  tmt art treat <in> <out.png> [--crop X,Y,W,H] [--fit WxH] [--mode cover|contain] [--align topRight] [--dim 0.6] [--blur r]
+  tmt art treat <in> <out.png> [--crop X,Y,W,H] [--fit WxH] [--mode cover|contain] [--align right,center] [--focus x,y] [--offset x,y] [--dim 0.6] [--blur r]
         [--vignette a] [--bloom a] [--pixelate n] [--scanlines s] [--ascii alpha] [--tint #hex|background --tint-amount a]
         [--quantize look.json] [--dither none|ordered|fs] [--for-text look.json --opacity 0.9 --zone terminal|full
         --strategy auto|local|global]
-      make a background; --crop cuts the terminal out of a desktop screenshot first; --for-text reads the
+      make a background; --crop cuts the terminal out of a desktop screenshot first; --align, --focus (point of the
+      source, 0..1, kept at the window center) and --offset (contain: where the image sits on the canvas) need --fit; --for-text reads the
       composition and adds the lightest fix (none, a local shade, or an even veil) that keeps the palette's text readable
   tmt art palette <image> [--mode dark|light] [--accent #hex] [--out look-palette.json]
       extract colors, build a 16-color scheme, fix contrast (lightness only), print the result
@@ -58,7 +59,7 @@ Paths inside look.json are relative to the look file. Add --json for machine-rea
 
 const ALLOWED = {
   scene: ['preset', 'seed', 'width', 'height', 'palette'],
-  treat: ['crop', 'zone', 'strategy', 'fit', 'mode', 'align', 'dim', 'blur', 'vignette', 'bloom', 'pixelate', 'scanlines', 'ascii', 'tint', 'tint-amount', 'quantize', 'dither', 'for-text', 'opacity'],
+  treat: ['crop', 'zone', 'strategy', 'fit', 'mode', 'align', 'focus', 'offset', 'dim', 'blur', 'vignette', 'bloom', 'pixelate', 'scanlines', 'ascii', 'tint', 'tint-amount', 'quantize', 'dither', 'for-text', 'opacity'],
   palette: ['mode', 'accent', 'out'],
   scheme: ['format', 'out'],
   contrast: ['image', 'opacity'],
@@ -109,6 +110,15 @@ function num(flags, k, lo, hi) {
   const n = Number(v);
   if (!Number.isFinite(n) || n < lo || n > hi) throw new Error(`--${k} must be a number from ${lo} to ${hi}, got "${v}"`);
   return n;
+}
+// "x,y" as two fractions from 0 to 1
+function pair(flags, k) {
+  const v = str(flags, k);
+  if (v === undefined) return undefined;
+  const m = /^\s*([\d.]+)\s*,\s*([\d.]+)\s*$/.exec(v);
+  const p = m && [Number(m[1]), Number(m[2])];
+  if (!p || !p.every((n) => Number.isFinite(n) && n >= 0 && n <= 1)) throw new Error(`--${k} expects X,Y as fractions from 0 to 1 (e.g. 0.7,0.4), got "${v}"`);
+  return p;
 }
 const need = (pos, n, usage) => { if (pos.length < n) throw new Error(`usage: ${usage}`); };
 
@@ -317,10 +327,22 @@ function cmdTreat(pos, flags, json) {
     return [{ op, [key]: num(flags, flag, lo, hi) }];
   };
   const steps = [];
-  if (flags.fit !== undefined) {
+  const notes = [];
+  if (flags.fit === undefined) {
+    for (const k of ['mode', 'align', 'focus', 'offset']) if (flags[k] !== undefined) throw new Error(`--${k} needs --fit WxH (it only shapes the fitted image)`);
+  } else {
     const m = /^(\d+)x(\d+)$/i.exec(str(flags, 'fit'));
     if (!m) throw new Error(`--fit expects WIDTHxHEIGHT, got "${flags.fit}"`);
-    steps.push({ op: 'fit', width: +m[1], height: +m[2], mode: str(flags, 'mode'), align: str(flags, 'align') });
+    const mode = str(flags, 'mode'), focus = pair(flags, 'focus'), offset = pair(flags, 'offset');
+    if (offset && (mode || 'cover') !== 'contain') throw new Error('--offset only applies to --mode contain (use --align or --focus with cover)');
+    if (focus && mode === 'contain') throw new Error('--focus only applies to --mode cover (use --offset with contain)');
+    const fitStep = { op: 'fit', width: +m[1], height: +m[2], mode, align: str(flags, 'align') };
+    if (focus) fitStep.focus = focus;
+    if (offset) fitStep.offset = offset;
+    steps.push(fitStep);
+    if ((mode || 'cover') === 'cover' && (flags.align !== undefined || focus) && Math.abs(img.width / img.height - +m[1] / +m[2]) < 0.005) {
+      notes.push(`the source (${img.width}x${img.height}) already has the --fit aspect, so --${focus ? 'focus' : 'align'} has nothing to move; crop in first (--crop X,Y,W,H) to reframe the subject`);
+    }
   }
   steps.push(...step('pixelate', 'size', 'pixelate', 1, 1000));
   if (quantFile) steps.push({ op: 'quantize', dither: str(flags, 'dither') || 'none' });
@@ -345,6 +367,7 @@ function cmdTreat(pos, flags, json) {
     extra = `\nfor-text at opacity ${opacity} (zone ${zone}): ${r.strategy}${r.strategy === 'none' ? '' : `, strongest veil ${r.dim}, blur ${r.blur}px, ${Math.round(r.coverage * 100)}% of the image changed`}, ${r.ok ? 'text is readable' : `STILL LOW for ${r.failing.map((f) => f.color).join(', ')} (use a darker image, lower opacity, or fix the palette)`}\nsubject at x ${r.composition.focal.x}, y ${r.composition.focal.y}${r.composition.notes.map((n) => `\n  ${n}`).join('')}`;
   }
   image.save(img, pos[1]);
+  if (notes.length) { data.notes = notes; extra += notes.map((n) => `\nnote: ${n}`).join(''); }
   data.width = img.width; data.height = img.height;
   return emit(json, data, `Treated ${pos[0]} -> ${pos[1]} (${img.width}x${img.height}) with ${steps.length ? steps.map((s) => s.op + (s.amount !== undefined ? ':' + s.amount : s.radius !== undefined ? ':' + s.radius : s.op === 'scrim' ? ':' + s.opacity : '')).join(', ') : 'no steps'}${extra}`);
 }

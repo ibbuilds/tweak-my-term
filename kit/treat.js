@@ -58,28 +58,45 @@ function crop(img, x, y, w, h) {
   return out;
 }
 
+// "right,center", "top left", "topRight", "center": words for each axis, the other axis defaults to center.
 function alignFractions(align = 'center') {
   const a = String(align).toLowerCase();
+  if (a.replace(/top|bottom|left|right|centre|center|[\s,_-]/g, '')) throw new Error(`align must be left|center|right and/or top|center|bottom (e.g. "right,center"), got "${align}"`);
   const ax = a.includes('left') ? 0 : a.includes('right') ? 1 : 0.5;
   const ay = a.includes('top') ? 0 : a.includes('bottom') ? 1 : 0.5;
   return [ax, ay];
 }
 
+function pair01(v, name) {
+  if (!Array.isArray(v) || v.length !== 2 || !v.every((n) => Number.isFinite(n) && n >= 0 && n <= 1)) throw new Error(`${name} must be [x, y] as fractions from 0 to 1, got ${JSON.stringify(v)}`);
+  return v;
+}
+
 // mode 'cover' (crop to the aspect, default) or 'contain' (letterbox onto `background`).
-function fit(img, width, height, { mode = 'cover', align = 'center', background = '#000000' } = {}) {
+// cover: align places the crop window (left|center|right x top|center|bottom); focus [x, y] (0..1 of the source)
+// puts that source point at the window's center instead, clamped to the image. contain: offset [x, y] (0..1 of the
+// free space) places the image in the canvas, overriding align.
+function fit(img, width, height, { mode = 'cover', align = 'center', background = '#000000', focus, offset } = {}) {
   if (!(width >= 1 && height >= 1)) throw new Error(`fit: invalid size ${width}x${height}`);
   width = Math.round(width); height = Math.round(height);
   const [ax, ay] = alignFractions(align);
   if (mode === 'cover') {
     const scale = Math.max(width / img.width, height / img.height);
     const cw = Math.min(img.width, width / scale), ch = Math.min(img.height, height / scale);
-    return R.resize(crop(img, (img.width - cw) * ax, (img.height - ch) * ay, cw, ch), width, height);
+    let x = (img.width - cw) * ax, y = (img.height - ch) * ay;
+    if (focus) {
+      const [fx, fy] = pair01(focus, 'focus');
+      x = Math.min(img.width - cw, Math.max(0, fx * img.width - cw / 2));
+      y = Math.min(img.height - ch, Math.max(0, fy * img.height - ch / 2));
+    }
+    return R.resize(crop(img, x, y, cw, ch), width, height);
   }
   if (mode === 'contain') {
+    const [ox, oy] = offset ? pair01(offset, 'offset') : [ax, ay];
     const scale = Math.min(width / img.width, height / img.height);
     const w = Math.max(1, Math.round(img.width * scale)), h = Math.max(1, Math.round(img.height * scale));
     const canvas = R.create(width, height, background);
-    return R.composite(canvas, R.resize(img, w, h), { x: (width - w) * ax, y: (height - h) * ay });
+    return R.composite(canvas, R.resize(img, w, h), { x: (width - w) * ox, y: (height - h) * oy });
   }
   throw new Error(`fit: unknown mode "${mode}" (cover|contain)`);
 }
@@ -252,7 +269,7 @@ function paletteOf(ctx, step) {
 
 function run(img, step, ctx) {
   switch (step.op) {
-    case 'fit': return fit(img, step.width, step.height, { mode: step.mode, align: step.align, background: step.background || (ctx.palette ? normalizePalette(ctx.palette).background : '#000000') });
+    case 'fit': return fit(img, step.width, step.height, { mode: step.mode, align: step.align, focus: step.focus, offset: step.offset, background: step.background || (ctx.palette ? normalizePalette(ctx.palette).background : '#000000') });
     case 'dim': return dim(img, step.amount);
     case 'blur': return blur(img, step.radius);
     case 'vignette': return vignette(img, step.amount);

@@ -94,7 +94,7 @@ shell, tabs), which tools (fetch, multiplexer, file manager, monitors), the prom
 window chrome and icons. Look at each terminal element in the screenshots and take the
 ones that fit the user's needs. Write them into `brief.md` as a `References:` section, one
 line each: `- <link> take: <what you use from it>`. Save each one's screenshot into the run
-(`tmt inspire ... --save 1,3,4 <run>/refs (several in one search)`) and Read it: judge the image, not the search text.
+(`tmt inspire ... --save 1,3,4 <run>/refs`, several from one search) and Read each: judge the image, not the search text.
 `tmt plan` blocks until there are 3+ links and 3+ images in `refs/`;
 an element's `why` can cite them ("ref 2: clock pane").
 
@@ -126,7 +126,8 @@ Read [references/style.md](references/style.md). From the anchor:
 - Background: pick one of the playbook's options. Usually the terminal's own background
   image at 25-45% over the palette base (the art stays recognizable), aligned so its subject
   sits where text does not; or a solid base with the art inside the terminal instead. Check
-  it on the real screenshot, not by formula. `tmt art treat --fit WxH` crops and resizes;
+  it on the real screenshot, not by formula. `tmt art treat --fit WxH` crops and resizes (place the subject with
+  `--align right,center` or `--focus x,y`);
   avoid `--for-text`, which veils the art until it is unrecognizable.
 
 ## 5. Look spec → `look.json`
