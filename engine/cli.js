@@ -45,7 +45,9 @@ Design kit
                                            search 4,000+ r/unixporn rices; varied results, screenshots to review
   tmt parts port <scheme> <app> [--flavor f] [--get]   the scheme's official file for that app
   tmt parts rice <repo> [--tool t] [--get path...]     a rice's dotfiles by tool, wallpapers, license
-  tmt shot [--title text] [--delay s]      screenshot the terminal window into the run
+  tmt wallpaper search <words...> [--min WxH] [--thumbs dir] | get <url|id> <out.png>
+                                           real wallpapers from Wallhaven or any image link on the web
+  tmt shot [--title text] [--delay s]     screenshot the terminal window into the run
   tmt catalog list | show <id> | cap <capability> | paths
   tmt look check <look.json>
 
@@ -211,6 +213,7 @@ async function main() {
     case 'art': return require('../kit/cli').art(process.argv.slice(3));
     case 'inspire': return require('../kit/cli').inspire(process.argv.slice(3));
     case 'parts': return require('../kit/parts').main(process.argv.slice(3));
+    case 'wallpaper': return require('../kit/wallpaper').main(process.argv.slice(3));
     case 'hook': return undefined; // hooks call engine/hook.js directly
     default: throw new run.GateError(`unknown command "${cmd}". Run tmt help.`);
   }

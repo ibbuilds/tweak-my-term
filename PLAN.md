@@ -427,6 +427,44 @@ drop-down request stalled on a catalog gap: ddterm and Guake added. M21: 9 repla
 (Linux, macOS, Windows) recorded from rehearsals; CI replays them with real validators.
 Wave 2 runs the weak cases again plus new requests.
 
+## 5d. Result over paperwork (2026-11-24)
+
+The first real end-to-end build (vaporwave on Windows) looked amateur and half-broken:
+a procedurally painted background next to a reference with real artwork, a font that was
+never installed (Windows Terminal fell back to a proportional face, breaking text and
+every icon), and a failed verify left in place. Root causes:
+
+- The background had to be generated (`kit/scene.js`), so it could never reach the
+  quality of the references.
+- Nothing checks that the result can render: `look.font.family` and WT `face` are never
+  checked against installed fonts; missing tools only warn.
+- The preview does not draw the background, so the user approves something else.
+- Every grader (rehearsals, plan steps) measures process, none measures the result:
+  rehearsals stop at "planned" and never look at a screenshot.
+- The skill spends the agent's effort on gates (3 Asked, 3 refs, a why per element)
+  instead of on matching a great example.
+
+The goal is one thing: the agent ends with a terminal that looks gorgeous for what the
+user asked. Order of work:
+
+1. **Real assets.** `tmt art wallpaper search|get`: search wallpaper sites (Wallhaven API,
+   any URL the agent finds by web search) at the user's resolution, download into the run,
+   convert to PNG. The skill picks a real wallpaper that fits the mood first; generated
+   scenes are a last resort. Assets live on the user's machine; the repo itself still
+   ships no third-party art.
+2. **Render gate.** `tmt plan` refuses when the look's font (or a WT `face`) is not
+   installed and not staged, or a tool a pane or prompt runs is missing and not staged.
+3. **Honest preview.** The preview draws the real background, font and prompt.
+4. **Done = screenshot.** After apply + verify the agent takes `tmt shot`, compares it to
+   the wallpaper/references and fixes until it holds up; a failed verify is fixed or
+   restored before anything else.
+5. **Gates to guidance.** Process checks stay as plan notes, never framed as blockers in
+   the skill; the skill is rewritten around "find a great example, match it, check the
+   screenshot".
+6. **Grade results.** Rehearsals render the preview and grade it as an image against the
+   request, not by steps run.
+7. **Prove it.** A full vaporwave build on the real machine, judged by its screenshot.
+
 ## 6. Risks
 
 - **Plugin mechanics on Windows** (M0). Fallback: call `node` with the full path.
