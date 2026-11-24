@@ -238,7 +238,21 @@ function propose(kind, abs, before, staged) {
 
 const isBinary = (b) => text.isBinary(b);
 
-function plan({ os: osName } = {}) {
+/** Windows Terminal start keys (defaultProfile, startupActions, launchMode...) a staged file changes. */
+function startupChanges(files, dir) {
+  const KEYS = ['defaultProfile', 'startupActions', 'launchMode', 'firstWindowPreference'];
+  const out = new Set();
+  for (const f of files) {
+    if (!/WindowsTerminal[^\\/]*[\\/]LocalState[\\/]settings\.json$/i.test(f.abs) || f.change === 'unchanged') continue;
+    const parse = (buf) => { try { return require('./jsonc').parse(text.decode(buf).text) || {}; } catch { return {}; } };
+    const before = fs.existsSync(f.abs) ? parse(fs.readFileSync(f.abs)) : {};
+    const after = parse(fs.readFileSync(path.join(dir, f.proposed)));
+    for (const k of KEYS) if (JSON.stringify(before[k]) !== JSON.stringify(after[k]) && after[k] !== undefined) out.add(k);
+  }
+  return [...out];
+}
+
+function plan({ os: osName, startup = false } = {}) {
   const st = requireOpen();
   if (!st.files.length && !st.installs.length && !st.fonts.length) throw new GateError('nothing staged: use `tmt stage ...` first');
   const dir = runDir(st.id);
@@ -257,6 +271,8 @@ function plan({ os: osName } = {}) {
     const d = isBinary(before) || isBinary(after) ? (change === 'unchanged' ? '' : '(binary file)\n') : diff(text.decode(before).text, text.decode(after).text);
     return { kind: f.kind, target: f.target, abs, display: paths.pretty(abs), beforeHash: before ? sha(before) : null, afterHash: sha(after), proposed, change, diff: d };
   });
+  const takeover = startup ? [] : startupChanges(files, dir);
+  if (takeover.length) throw new GateError(`This look changes what Windows Terminal opens at start (${takeover.join(', ')}): every new window, the user's daily one included, would open the look instead of their shell. Put the look in its own profile instead; only if the user asked for it to open at start: tmt plan --startup`);
   const noFont = fontsMissing(dir, st);
   if (noFont.length) throw new GateError(noFont.map((m) => `The look uses the font "${m.family}" (${m.where}), which is not installed and not staged, so the terminal would fall back to another font and break text and icons. Stage it: tmt stage font ${m.release}`).join('\n'));
   const fontsNeeded = st.fonts.map((name) => ({ name, present: fonts.releaseInstalled(name, st.os).length > 0 }));

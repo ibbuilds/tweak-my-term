@@ -661,3 +661,17 @@ test('run.errorLine finds the first error line and ignores clean output', () => 
   assert.strictEqual(run.errorLine('a\n12:00:00.1 ERROR x\nERROR y'), '12:00:00.1 ERROR x');
   assert.strictEqual(run.errorLine('all good\nWARN nothing'), null);
 });
+
+test('plan refuses to change what Windows Terminal opens at start unless the user asked', () => {
+  const h = freshHome();
+  const target = path.join(h, 'AppData', 'Local', 'Packages', 'Microsoft.WindowsTerminal_8wekyb3d8bbwe', 'LocalState', 'settings.json');
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.writeFileSync(target, '{"defaultProfile": "{a}", "profiles": {"list": [{"guid": "{a}", "name": "Mine"}]}}\n');
+  run.newRun();
+  run.stageFile('merge-json', '{wt-settings}', src('s.json', '{"defaultProfile": "{b}", "startupActions": "nt -p Look ; sp -V -p Clock"}'));
+  assert.throws(() => run.plan({ os: 'windows' }), /defaultProfile.*startupActions[\s\S]*--startup/);
+  assert.ok(run.plan({ os: 'windows', startup: true }).hash, 'allowed when the user asked for it');
+  run.newRun({ force: true });
+  run.stageFile('merge-json', '{wt-settings}', src('t.json', '{"profiles": {"defaults": {"colorScheme": "X"}}}'));
+  assert.ok(run.plan({ os: 'windows' }).hash, 'a look that leaves the start alone plans as before');
+});

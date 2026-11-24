@@ -288,3 +288,7 @@ times before/after, and anything that couldn't be done with the closest alternat
   window or process yourself, not even one you opened or filtered by title: all Windows
   Terminal windows share one process, and the agent's own session may run inside it. Tell
   the user which trial windows are open so they can close them.
+- The user's daily terminal must always open normally. A look lives in its own profile
+  (Windows Terminal) or its own config; never change `defaultProfile`, `startupActions` or
+  `launchMode` unless the user asked for the look to open at start (`tmt plan --startup`).
+  Rounds that were only trials are undone with `tmt restore <run-id>` when the round ends.

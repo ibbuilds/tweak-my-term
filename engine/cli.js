@@ -34,7 +34,8 @@ Stage (only into an open run; nothing touches the machine yet)
                             {wt-settings} {ps-profile} {pwsh-profile}
 
 Gate
-  tmt plan                                 diff of every file, installs, fonts; prints the plan hash
+  tmt plan [--startup]                     diff of every file, installs, fonts; prints the plan hash
+                                           (--startup: the user asked the look to replace what WT opens at start)
   tmt approve <hash>                       after the user agrees to the plan
   tmt apply [--allow-installs]             backup, install, write
   tmt verify                               each config's own checks; each must pass
@@ -182,7 +183,7 @@ async function main() {
       else throw new run.GateError('usage: tmt stage write|block|merge-json|install|font|check|shell|look ...');
       return out(run.status(), json, (s) => `Staged. ${s.staged.files} files, ${s.staged.installs} installs, ${s.staged.fonts} fonts, ${s.staged.checks} checks. Next: ${s.next}`);
     }
-    case 'plan': return out(run.plan({ os: flags.os }), json, planText);
+    case 'plan': return out(run.plan({ os: flags.os, startup: Boolean(flags.startup) }), json, planText);
     case 'approve': run.approve(sub); return out(run.status(), json, (s) => `Approved. Next: ${s.next}`);
     case 'apply': {
       const allow = Boolean(flags['allow-installs']) || String(process.env.CLAUDE_PLUGIN_OPTION_ALLOW_INSTALLS).toLowerCase() === 'true';
