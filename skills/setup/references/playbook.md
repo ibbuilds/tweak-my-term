@@ -119,6 +119,35 @@ role in the accents. Never mix icon sets.
 - **Nature/night:** muted base from the photo, art uncovered, cbonsai or visualizer as the
   living element. Refs: 130h37f, wkwhgw, qmnc4g, u30g8l.
 
-## How to build it (verified capabilities)
+## How to build it (checked against docs, Nov 2026)
 
-See the section below once filled; never claim a feature the target terminal lacks.
+**Windows Terminal (1.22+; machine has 1.25)** — the default when the user is on WT.
+- Profile (fragment or settings.json): `colorScheme`, `font.face`/`size`,
+  `font.cellHeight` (string: "1.3"), `padding` ("24, 20"), `backgroundImage` +
+  `backgroundImageOpacity` (0.25-0.45) + `backgroundImageStretchMode` ("uniformToFill") +
+  `backgroundImageAlignment` (put the subject away from text), `cursorShape`,
+  `scrollbarState: hidden`, `unfocusedAppearance` (dim the inactive pane: the only "focus
+  border" WT has), `tabColor`.
+- Fragments (`{localappdata}/Microsoft/Windows Terminal/Fragments/<app>/*.json`) hold only
+  profiles, schemes and actions. **Themes and `startupActions` must be merged into
+  settings.json** (`tmt stage merge-json {wt-settings}`).
+- Theme: tab row and tab colors from the palette (`tabRow.background`, `tab.background`,
+  `tab.showCloseButton`), `window.applicationTheme`. Frame keys are preview-only: unverified.
+- Panes at startup: `startupActions`, e.g. `"; sp -V -s 0.36 -p \"Fetch\" ; sp -H -s 0.45 -p
+  \"Monitor\" ; mf left"` (there is no focus-pane; use `mf`). Give each pane its own profile.
+- Images: **sixel only** (no kitty/iTerm2). fastfetch `"logo": {"type": "sixel"}` (not
+  auto), chafa `-f sixels`, yazi previews. Sixel through Git Bash is unverified: test it in
+  the trial; if it fails, run the image pane with a native shell (pwsh/cmd profile).
+- No pane gap, border color or rounded pane frames. Glow/scanlines/vignette are possible
+  with one `experimental.pixelShaderPath` HLSL shader; keep it subtle.
+
+**WezTerm (MIT, `winget install wez.wezterm`; stable is 2024, nightly current)** — when the
+look needs pill tabs, a Lua status bar, layered/gradient backgrounds or a window border.
+
+**zellij (native Windows since 0.44, `winget install Zellij.Zellij`)** — rounded, titled pane
+frames and KDL layouts inside any terminal; the closest to "floating cards". Status plugins
+(zjstatus) on Windows: unverified. **psmux** is a native tmux clone if a tmux.conf exists.
+
+**Life tools on Windows:** fastfetch, btop (scoop) or bottom, cava, yazi, starship or
+oh-my-posh, chafa, pipes-rs, rusty-rain, genact, glow. No native cbonsai, tty-clock,
+toilet, cmatrix or timg: use the alternatives or WSL.
