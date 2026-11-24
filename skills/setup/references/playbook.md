@@ -162,10 +162,30 @@ role in the accents. Never mix icon sets.
 
 **WezTerm (MIT, `winget install wez.wezterm`; stable is 2024, nightly current)** — when the
 look needs pill tabs, a Lua status bar, layered/gradient backgrounds or a window border.
+The whole window is the design, not just the panes (checked on 20240203):
+- `window_decorations = 'INTEGRATED_BUTTONS|RESIZE'` puts minimize/maximize/close in the
+  tab bar; with `use_fancy_tab_bar = false`, `tab_bar_style.window_hide/_maximize/_close`
+  (+ `_hover`) take `wezterm.format` text, so the buttons can be pills like the tabs.
+- `format-tab-title` draws pill tabs (`` text ``); `update-status` sets left and
+  right status pills (mood label, date, time); `colors.tab_bar.background` = the field color.
+- `window_frame.border_*_width/_color` gives an accent border; `gui-startup` +
+  `maximize()` opens it full size; `format-window-title` gives a fixed title for shots.
+- `background = { { source = { File = art }, width = 'Cover', ... } }` paints the art
+  behind every pane. A light, flat art field makes a light theme: dark ink text, ANSI
+  remapped to dark saturated colors.
+- WezTerm hot-reloads its config into open windows. Shoot a trial window with
+  `tmt shot --pid <wezterm-gui pid>`.
 
-**zellij (native Windows since 0.44, `winget install Zellij.Zellij`)** — rounded, titled pane
-frames and KDL layouts inside any terminal; the closest to "floating cards". Status plugins
-(zjstatus) on Windows: unverified. **psmux** is a native tmux clone if a tmux.conf exists.
+**zellij (native Windows since 0.44; 0.46 checked, `winget install Zellij.Zellij`)** — rounded,
+titled pane frames and KDL layouts inside any terminal; the closest to "floating cards". Pane
+bodies are transparent to the terminal's background. A `borderless=true` pane running an
+idle script leaves a window onto the art (keep the hero uncovered there). Launch it from
+WezTerm `default_prog = { zellij, '--config-dir', dir, '--layout', file }`; use full exe
+paths in layout `command=`. Frames show `[ SCROLL: 0/n ]` once a pane has scrollback, so
+redraw widgets in place. Status plugins (zjstatus) on Windows: unverified. **psmux** is a
+native tmux clone if a tmux.conf exists.
+- Bash started by a terminal (not a login shell) lacks `/usr/bin` on Windows: export
+  `PATH="/usr/bin:/mingw64/bin:$PATH"` first in every rc and pane script.
 
 **Life tools on Windows:** fastfetch, btop (scoop) or bottom, cava, yazi, starship or
 oh-my-posh, chafa, pipes-rs, rusty-rain, genact, glow. No native cbonsai, tty-clock,
