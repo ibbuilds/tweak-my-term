@@ -10,7 +10,9 @@ const paths = require('./paths');
 const HELP = `tmt: build a terminal look safely (stage -> plan -> approve -> apply -> verify -> measure)
 
 Run
-  tmt new [--force] [--note text]          start a run (refuses while another is applied but unfinished)
+  tmt new [--from <run-id|last>] [--force] [--note text]
+                                           start a run; --from copies that run's brief, refs, look, drafts and
+                                           staged entries (next round); refuses while one is applied but unfinished
   tmt status                               where the current run is and the next step
   tmt runs                                 list runs
   tmt detect                               OS, terminals, shells, tools, fonts, configs (saved in the run)
@@ -62,7 +64,7 @@ function parseArgs(argv) {
     if (a.startsWith('--')) {
       const [k, v] = a.slice(2).split('=');
       if (v !== undefined) flags[k] = v;
-      else if (argv[i + 1] && !argv[i + 1].startsWith('--') && ['note', 'runs', 'shell', 'title', 'pid', 'delay', 'limit', 'os', 'out'].includes(k)) flags[k] = argv[++i];
+      else if (argv[i + 1] && !argv[i + 1].startsWith('--') && ['note', 'from', 'runs', 'shell', 'title', 'pid', 'delay', 'limit', 'os', 'out'].includes(k)) flags[k] = argv[++i];
       else flags[k] = true;
     } else pos.push(a);
   }
@@ -110,8 +112,17 @@ async function main() {
   const [cmd, sub, ...rest] = pos;
   switch (cmd) {
     case undefined: case 'help': case '-h': return out(null, false, HELP);
-    case 'new': { const st = run.newRun({ force: Boolean(flags.force), note: flags.note || '' }); return out({ id: st.id, dir: run.runDir(st.id) }, json, (d) => `Run ${d.id} started.\nRun folder: ${d.dir}\nNext: tmt detect, then design (look.json) and stage files.`); }
-    case 'status': return out(run.status(), json, (s) => (s.id ? `Run ${s.id}: ${s.status}\nStaged: ${s.staged.files} files, ${s.staged.installs} installs, ${s.staged.fonts} fonts, ${s.staged.checks} checks\nFolder: ${s.dir}\n${s.error ? `Error: ${s.error}\n` : ''}Next: ${s.next}` : `No run. Next: ${s.next}`));
+    case 'new': {
+      if (flags.from === true) throw new run.GateError('usage: tmt new --from <run-id|last>');
+      const st = run.newRun({ force: Boolean(flags.force), note: flags.note || '', from: flags.from || null });
+      const d = { id: st.id, dir: run.runDir(st.id), from: st.from, abandoned: st.abandoned, setAside: st.setAside, staged: { files: st.files.length, installs: st.installs.length, fonts: st.fonts.length, checks: st.checks.length } };
+      return out(d, json, () => [`Run ${d.id} started${d.from ? ` from ${d.from}` : ''}.`, `Run folder: ${d.dir}`,
+        d.abandoned ? `Abandoned run ${d.abandoned.id} (${d.abandoned.status}): its changes stay applied; \`tmt restore ${d.abandoned.id}\` still undoes them.` : '',
+        d.setAside ? `Run ${d.setAside.id} (${d.setAside.status}) was still open and is set aside: \`tmt new --from ${d.setAside.id}\` builds on it; it was never applied, so nothing to undo.` : '',
+        d.from ? `Carried over: brief, refs, look, drafts and art; staged ${d.staged.files} files, ${d.staged.installs} installs, ${d.staged.fonts} fonts, ${d.staged.checks} checks. Edit what changed (drafts under files/ in the run folder are re-read by the plan), then \`tmt plan\`.`
+          : 'Next: tmt detect, then design (look.json) and stage files.'].filter(Boolean).join('\n'));
+    }
+    case 'status': return out(run.status(), json, (s) => (s.id ? `Run ${s.id}: ${s.status}${s.from ? ` (from ${s.from})` : ''}\nStaged: ${s.staged.files} files, ${s.staged.installs} installs, ${s.staged.fonts} fonts, ${s.staged.checks} checks\nFolder: ${s.dir}\n${s.error ? `Error: ${s.error}\n` : ''}Next: ${s.next}` : `No run. Next: ${s.next}`));
     case 'runs': return out(run.list(), json, (l) => l.map((r) => `${r.id}  ${r.status}`).join('\n') || 'no runs');
     case 'detect': {
       const d = await require('./detect').detect();

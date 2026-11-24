@@ -66,17 +66,57 @@ function invalidate(st) {
 }
 
 // ---------- new ----------
-function newRun({ force = false, note = '' } = {}) {
+// What to do with a run that is applied but not finished, by where it stands.
+function finishAdvice(cur) {
+  const finish = cur.status === 'applied' ? 'run `tmt verify`, then `tmt measure`, to finish it' : cur.status === 'verified' ? 'run `tmt measure` to finish it' : null;
+  return [finish, `\`tmt restore ${cur.id}\` to undo it`, '`tmt new --force` to abandon it (its changes stay applied)'].filter(Boolean).join('; or ');
+}
+
+// The design work a round hands to the next: the brief, what was looked at, the look, drafts and art.
+const CARRIED = ['brief.md', 'refs', 'bg', 'files', 'look.json', 'detect.json', 'current.json', 'preview.png', 'preview.html', 'anchor.png', 'audit.md', 'audit.json'];
+
+function newRun({ force = false, note = '', from = null } = {}) {
   const cur = current();
   if (unfinished(cur) && !force) {
-    throw new GateError(`run ${cur.id} is applied but unfinished (${cur.status}): finish it (tmt verify, tmt measure) or undo it (tmt restore), or pass --force`);
+    throw new GateError(`run ${cur.id} is applied but unfinished (${cur.status}). To go on: ${finishAdvice(cur)}.`);
+  }
+  let parent = null;
+  if (from) {
+    const id = from === 'last' ? (list().sort((x, y) => String(x.created).localeCompare(String(y.created))).map((r) => r.id).pop() || null) : from;
+    if (!id) throw new GateError('--from last: no earlier run to start from');
+    parent = load(id);
   }
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
   const id = `${stamp}-${crypto.randomBytes(2).toString('hex')}`;
-  const st = save({ id, created: now(), os: paths.platform(), status: 'open', note, files: [], installs: [], fonts: [], checks: [], shells: [], look: null, plan: null, approved: null, applied: null });
+  const st = save({ id, created: now(), os: paths.platform(), status: 'open', note, from: parent ? parent.id : undefined, files: [], installs: [], fonts: [], checks: [], shells: [], look: null, plan: null, approved: null, applied: null });
+  if (unfinished(cur)) st.abandoned = { id: cur.id, status: cur.status };
+  else if (cur && OPEN.includes(cur.status) && cur.id !== (parent && parent.id)) st.setAside = { id: cur.id, status: cur.status };
+  if (parent) carryOver(st, parent);
+  save(st);
   fs.mkdirSync(paths.stateRoot(), { recursive: true });
   fs.writeFileSync(pointer(), id);
   return st;
+}
+
+// Copy the parent's design work into st and re-stage what it had staged. Files whose draft sits in the
+// parent's run folder now point at the copy, so editing the draft is enough (plan re-reads it).
+function carryOver(st, parent) {
+  const from = runDir(parent.id), to = runDir(st.id);
+  for (const name of CARRIED) if (fs.existsSync(path.join(from, name))) fs.cpSync(path.join(from, name), path.join(to, name), { recursive: true });
+  for (const f of parent.files) {
+    const draft = f.draft && fs.existsSync(path.join(to, f.draft)) ? f.draft : null;
+    const buf = fs.readFileSync(path.join(draft ? to : from, draft || f.source));
+    fs.mkdirSync(path.join(to, 'staged'), { recursive: true });
+    fs.writeFileSync(path.join(to, f.source), buf);
+    st.files.push({ ...f });
+  }
+  if (!parent.applied) st.installs = parent.installs.map((i) => ({ ...i }));
+  st.fonts = [...parent.fonts];
+  st.checks = parent.checks.map((c) => [...c]);
+  st.shells = [...parent.shells];
+  if (parent.look && fs.existsSync(path.join(to, 'look.json'))) {
+    try { attachLook(st, path.join(to, 'look.json')); } catch { st.look = parent.look; } // a spec the schema has outgrown stays as it was
+  }
 }
 
 // ---------- stage ----------
@@ -118,6 +158,9 @@ function stageFile(kind, target, source, { os: osName } = {}) {
   const name = `${String(n).padStart(3, '0')}-${path.basename(source)}`;
   fs.writeFileSync(path.join(dir, name), buf);
   const entry = { kind, target, source: `staged/${name}` };
+  // a draft kept in the run folder: a later round copies it and plan re-reads it
+  const rel = path.relative(runDir(st.id), path.resolve(source));
+  if (rel && !rel.startsWith('..') && !path.isAbsolute(rel) && !rel.split(path.sep)[0].startsWith('staged')) entry.draft = rel.split(path.sep).join('/');
   if (existing >= 0) st.files[existing] = entry; else st.files.push(entry);
   invalidate(st);
   return save(st);
@@ -157,14 +200,17 @@ function stageShell(id) {
 }
 
 function setLook(file) {
-  const st = requireOpen();
+  return save(attachLook(requireOpen(), file));
+}
+
+function attachLook(st, file) {
   const look = jsonc.parse(fs.readFileSync(file, 'utf8'));
   const errs = schema.check('look', look);
   if (errs.length) throw new GateError(`look spec is invalid:\n  ${errs.join('\n  ')}`);
   fs.writeFileSync(path.join(runDir(st.id), 'look.json'), JSON.stringify(look, null, 2) + '\n');
   st.look = 'look.json';
   if (!st.shells.length && look.shells) st.shells = look.shells.map((s) => s.id);
-  return save(st);
+  return st;
 }
 
 function readLook(st) {
@@ -199,6 +245,7 @@ function plan({ os: osName } = {}) {
   const pdir = path.join(dir, 'proposed');
   fs.rmSync(pdir, { recursive: true, force: true });
   fs.mkdirSync(pdir, { recursive: true });
+  for (const f of st.files) if (f.draft && fs.existsSync(path.join(dir, f.draft))) fs.copyFileSync(path.join(dir, f.draft), path.join(dir, f.source));
   const files = st.files.map((f, n) => {
     const abs = paths.target(f.target, { os: osName || st.os });
     const before = fs.existsSync(abs) ? fs.readFileSync(abs) : null;
@@ -728,10 +775,10 @@ function status() {
     applied: '`tmt verify`',
     verified: '`tmt measure`',
     done: 'finished: take a screenshot (`tmt shot`) to polish, `tmt new` for another change, or `tmt restore` to undo',
-    failed: st.applied ? 'fix it in a new run (`tmt new --force`) or undo with `tmt restore`' : 'fix the cause, then `tmt plan` again',
+    failed: st.applied ? 'fix it in a new run (`tmt new --from last --force`) or undo with `tmt restore`' : 'fix the cause, then `tmt plan` again',
     restored: 'restored: `tmt new` to start again',
   }[st.status];
-  return { id: st.id, status: st.status, next, staged: { files: st.files.length, installs: st.installs.length, fonts: st.fonts.length, checks: st.checks.length }, error: st.status === 'failed' ? st.error : undefined, dir: runDir(st.id) };
+  return { id: st.id, status: st.status, from: st.from, next, staged: { files: st.files.length, installs: st.installs.length, fonts: st.fonts.length, checks: st.checks.length }, error: st.status === 'failed' ? st.error : undefined, dir: runDir(st.id) };
 }
 
 module.exports = {

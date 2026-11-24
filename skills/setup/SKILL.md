@@ -257,8 +257,9 @@ The preview is a sketch; the real terminal is the result. Loop:
    a big dark window reads unfinished. Kit widgets: `tmt art clock|bonsai|banner|sixel`.
    Is the prompt restyled to the look (no leftover brackets or colors from the old one)?
    Is the whole window styled: tabs, tab bar, status, window buttons, border?
-4. Anything fails or the reference clearly looks better: fix it (new run: stage, plan,
-   approve, apply) and go to 1. Swap the asset if the art is the weak part.
+4. Anything fails or the reference clearly looks better: fix it in a new round: `tmt new --from last` (it carries
+   the brief, refs, look, drafts and staged entries), edit what changed, `tmt plan`,
+   approve, apply, and go to 1. Swap the asset if the art is the weak part.
 Stop only when the shot holds up next to the reference. Show the user the final
 comparison. Read [references/polish.md](references/polish.md).
 
