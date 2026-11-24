@@ -41,6 +41,16 @@ function installed(name, osName = paths.platform()) {
 }
 
 /**
+ * Files of a Nerd Font release that is already installed. Release "JetBrainsMono" ships
+ * "JetBrainsMonoNerdFont-*.ttf" (older zips "... NF"); the plain "JetBrainsMono-*.ttf" does not count.
+ */
+function releaseInstalled(name, osName = paths.platform()) {
+  const stem = name.replace(/^NerdFonts?SymbolsOnly$/i, 'Symbols');
+  const nerd = (f) => /nerdfont|nf[mp]?[-_.]|nf$/i.test(path.parse(f).name.replace(/[^a-z0-9_.-]/gi, ''));
+  return installed(stem, osName).filter(nerd);
+}
+
+/**
  * Install a Nerd Font release (e.g. "JetBrainsMono", "NerdFontsSymbolsOnly").
  * Returns { files: [created paths], registry: [value names] } for the restore manifest.
  */
@@ -137,4 +147,4 @@ function stagedProvides(staged, family) {
   });
 }
 
-module.exports = { install, uninstall, installed, familyInstalled, stagedProvides, familyNames, fontDir, URL };
+module.exports = { install, uninstall, installed, releaseInstalled, familyInstalled, stagedProvides, familyNames, fontDir, URL };

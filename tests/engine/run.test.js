@@ -605,3 +605,20 @@ test('plan accepts an installed font family, and refuses a WT face that is missi
     assert.throws(() => run.plan(), /Iosevka Term/);
   } finally { if (prevOs === undefined) delete process.env.TMT_OS; else process.env.TMT_OS = prevOs; }
 });
+
+test('a staged Nerd Font release is not "already installed" when only the plain font is', () => {
+  const h = freshHome();
+  const prevOs = process.env.TMT_OS;
+  process.env.TMT_OS = 'windows';
+  try {
+    const fdir = path.join(h, 'AppData', 'Local', 'Microsoft', 'Windows', 'Fonts');
+    fs.mkdirSync(fdir, { recursive: true });
+    fs.writeFileSync(path.join(fdir, 'JetBrainsMono-Bold.ttf'), 'x');
+    run.newRun();
+    run.stageFile('write', '~/x.txt', src('x', 'x'));
+    run.stageFont('JetBrainsMono');
+    assert.strictEqual(run.plan().fonts[0].present, false, 'plain JetBrains Mono is not the Nerd Font release');
+    fs.writeFileSync(path.join(fdir, 'JetBrainsMonoNerdFont-Regular.ttf'), 'x');
+    assert.strictEqual(run.plan().fonts[0].present, true);
+  } finally { if (prevOs === undefined) delete process.env.TMT_OS; else process.env.TMT_OS = prevOs; }
+});

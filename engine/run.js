@@ -212,7 +212,7 @@ function plan({ os: osName } = {}) {
   });
   const noFont = fontsMissing(dir, st);
   if (noFont.length) throw new GateError(noFont.map((m) => `The look uses the font "${m.family}" (${m.where}), which is not installed and not staged, so the terminal would fall back to another font and break text and icons. Stage it: tmt stage font ${m.release}`).join('\n'));
-  const fontsNeeded = st.fonts.map((name) => ({ name, present: fonts.installed(name, st.os).length > 0 }));
+  const fontsNeeded = st.fonts.map((name) => ({ name, present: fonts.releaseInstalled(name, st.os).length > 0 }));
   const installs = st.installs.map((i) => ({ ...i, command: installers.display(i.manager, i.id), sudo: installers.needsSudo(i.manager) }));
   const hash = sha(JSON.stringify({ files: files.map((f) => [f.kind, f.abs, f.beforeHash, f.afterHash]), installs: st.installs, fonts: st.fonts, checks: st.checks }));
   const notCovered = uncovered(dir, files, osName || st.os);
@@ -489,7 +489,7 @@ function apply({ allowInstalls = false, exec = sys.exec, fontInstaller = fonts.i
 
   try {
     for (const name of st.fonts) {
-      if (fonts.installed(name, st.os).length) continue;
+      if (fonts.releaseInstalled(name, st.os).length) continue;
       manifest.fonts.push({ name, ...fontInstaller(name, { exec, osName: st.os }) });
     }
     for (const f of st.plan.files) {
