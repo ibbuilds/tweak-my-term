@@ -7,18 +7,24 @@ as `anchor.png` in the run folder (convert other formats with `tmt art treat in 
 
 1. **The user's file or URL.** Download URLs into the run folder. JPEG/GIF/BMP/PNG load
    natively; WebP/AVIF need a converter (the error says which).
-2. **A rice** picked in Inspire: `tmt inspire --save <n> <run-folder>`. Its screenshot
+2. **Art from the web that fits the request.** The best results use real, high-quality
+   art. `tmt wallpaper search "<theme words>" --min 1920x1080 --thumbs <run>/wp` searches
+   Wallhaven (SFW); look at the thumbnails, pick the one whose palette and empty zones suit
+   a terminal, then `tmt wallpaper get <id|url> <run>/anchor.png`. Any direct image link
+   from any site works with `get`. Prefer art with a calm, dark area for text.
+3. **A rice's wallpaper** (`tmt parts rice <repo>` lists them) or its screenshot
+   picked in Inspire: `tmt inspire --save <n> <run-folder>`. Its screenshot
    shows a whole desktop: crop to the terminal window before extracting the palette
    (`tmt art treat in.png anchor.png --crop x,y,w,h` if supported, else describe the
    crop and use `--fit`).
-3. **Generated.** No external service needed:
+4. **Generated**, only when nothing real fits:
    - `tmt art scene anchor.png --preset <synthwave|nord-mountains|night-ocean|minimal-gradient> --seed n --palette look.json`
    - custom: write `paint.js` in the run folder using `${CLAUDE_PLUGIN_ROOT}/kit/raster.js`
      (gradients, discs, lines, noise, blur, glow) and `kit/scene.js` layers, then
      `node paint.js`. Keep it deterministic (seeded).
    - text art: `tmt art ascii logo.png --cols 40 --color truecolor --out logo.ans` for
      fastfetch logos and MOTDs.
-4. **An image tool the user has** (an image-generation MCP or app): ask it for a
+5. **An image tool the user has** (an image-generation MCP or app): ask it for a
    wide (16:10) image, dark and low-detail where text will sit (left/center). Treat the
    result like a user file.
 
@@ -26,8 +32,9 @@ Show the anchor and get a nod before deriving the style. A wrong anchor wastes t
 
 ## Rights
 
-Use only images the user owns, generated ones, or ones they explicitly chose. Never
-bundle copyrighted characters or third-party art into a preset; link, don't rehost.
+Any art that fits the request is fine for the user's own terminal: it is downloaded into
+the run and stays on their machine for personal use. Never commit third-party art to this
+repo or bundle it into a shipped preset.
 
 ## Animated anchors
 

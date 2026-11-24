@@ -497,8 +497,8 @@ prompt, a picture):
 ## 7. Rules
 
 - No personal data (username, PC name, email, local paths) in the repo.
-- No third-party or derived art; generated art only. No presets or personal setups. Other people's screenshots are linked, never
-  re-hosted.
+- The repo ships no third-party art, presets or personal setups. A build downloads whatever
+  art fits the request into the user's run for their personal use (`tmt wallpaper`).
 - Commit as `ibbuilds <70708615+ibbuilds@users.noreply.github.com>`.
 - Nothing installs or writes by itself: stage, show, approve, back up.
 

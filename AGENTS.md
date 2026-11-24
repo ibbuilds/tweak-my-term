@@ -17,7 +17,8 @@ Hard rules:
 - Don't install anything the user didn't agree to.
 - Free tools only: open source or free for any use. No paid, subscription or
   commercial-license tools in the catalog or in a build.
-- Generated or user-owned images only; link third-party screenshots.
+- Images: any art that fits the request (wallpaper sites, links, rice repos) may be
+  downloaded into the run for the user's personal use; never commit third-party art here.
 - Never print secrets found in config files.
 
 ## Developing it

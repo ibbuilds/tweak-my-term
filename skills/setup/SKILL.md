@@ -8,7 +8,11 @@ argument-hint: "[what you want, an image path/URL, or a rice link]"
 
 Request: $ARGUMENTS
 
-You deliver the finished terminal, first time. Work through the stages in order. Every
+You deliver a gorgeous terminal: one that holds up next to the best setups on dotfiles.lol.
+That is the only finish line. Read [references/playbook.md](references/playbook.md) first:
+it is what 358 real setups taught (one palette from the art repeated everywhere, one focal
+element, real art, living data panes, one frame treatment), terminal window only.
+Work through the stages in order, then loop on stage 11 until it holds up. Every
 stage leaves a file in the run folder, so the work survives context loss and the user can
 see it. `tmt` is on PATH (plugin `bin/`); if not, use `node ${CLAUDE_PLUGIN_ROOT}/engine/cli.js`.
 
@@ -71,7 +75,14 @@ Follow the `inspire` skill ([../inspire/SKILL.md](../inspire/SKILL.md)), or hand
   results are varied on purpose, and `--sort random --seed n` draws a fresh set;
 - download and **look at** the screenshots; they are whole desktops, so judge the terminal
   window inside each one (layout, composition, palette, type, prompt);
-- judge them with [references/design.md](references/design.md).
+- judge them with [references/design.md](references/design.md) and the playbook;
+  prefer results with `study: 5/5` and read their `build:` line;
+- the screenshots are whole desktops: take only what lives in the terminal window, and
+  rebuild desktop ideas (pill bars, floating cards, widgets) inside the terminal as the
+  playbook's "Desktop idea -> terminal version" table says.
+
+Pick one **primary reference**: the 5/5 setup closest to the request. It is the bar the
+result is compared against in stage 11 (`<run>/refs/primary.png`).
 
 Vague request or "show me options": show 3-6 that differ from each other and let the
 user pick, mix, or reject. Precise request: pick 3+ matching examples yourself, say what
@@ -89,11 +100,15 @@ an element's `why` can cite them ("ref 2: clock pane").
 ## 3. Visual anchor → `anchor.png`
 
 Every look has one anchor image that defines it. Read [references/anchor.md](references/anchor.md).
-Sources, in this order: the user's own image/URL → the chosen rice screenshot
-(`tmt inspire --save <n> <run>/`, then `tmt art treat ... --crop X,Y,W,H` to cut out the
-terminal) → generated (`tmt art scene`, or a custom paint script
-against the kit raster API) → an image tool the user already has. Show the anchor to the
-user (path or preview) before continuing. ASCII/ANSI logos come from `tmt art ascii`.
+Use real, high-quality art, never a placeholder. Sources, in this order: the user's own
+image/URL → a wallpaper or artwork from the web that matches the request (`tmt wallpaper
+search "<theme words>" --min 1920x1080 --thumbs <run>/wp`, look at the thumbnails, then
+`tmt wallpaper get <id|url> <run>/anchor.png`; any direct image link works too) → the
+wallpaper in the primary reference's repo (`tmt parts rice <repo>`) → generated
+(`tmt art scene`) only as a last resort. The art stays on the user's machine for their
+personal use; the repo ships none. Show the anchor to the user before continuing.
+The same search finds the in-terminal art: character art, logos and sprites for the fetch
+image (sixel) or `tmt art ascii`.
 
 ## 4. Style → design tokens
 
@@ -106,10 +121,11 @@ Read [references/style.md](references/style.md). From the anchor:
 - Arrangement (panes, what runs where, startup layout, dropdown): from the brief's layout
   line, write `layout.arrangement` in look.json ([references/layout.md](references/layout.md));
   build it natively first.
-- Background: `tmt art treat anchor.png bg.png --fit WxH --for-text look.json` reads the
-  composition (where the subject sits vs where text goes) and applies the lightest fix; act on
-  its notes (move the subject) before adding veil. It keeps text
-  readable over the image.
+- Background: pick one of the playbook's options. Usually the terminal's own background
+  image at 25-45% over the palette base (the art stays recognizable), aligned so its subject
+  sits where text does not; or a solid base with the art inside the terminal instead. Check
+  it on the real screenshot, not by formula. `tmt art treat --fit WxH` crops and resizes;
+  avoid `--for-text`, which veils the art until it is unrecognizable.
 
 ## 5. Look spec → `look.json`
 
@@ -219,14 +235,21 @@ installs). Installs that need sudo are printed for the user to run.
 budget). On failure: read the output, fix in a new run, or `tmt restore`. Never leave the
 machine half-applied; the Stop hook enforces this.
 
-## 11. Polish
+## 11. Iterate until it holds up
 
-Ask the user to open a new terminal window, then `tmt shot` (or ask for a screenshot).
-Compare it with `anchor.png`, `preview.html` and the inspiration examples you chose, and
-critique it with [references/design.md](references/design.md): colors, contrast, font rendering,
-background crop, prompt alignment, icon glyphs (tofu boxes = missing Nerd Font). Fix
-small issues in a new run (`tmt new`, stage, plan, approve, apply). Read
-[references/polish.md](references/polish.md).
+The preview is a sketch; the real terminal is the result. Loop:
+1. Open the new look (a trial window is fine: `wt -w new -p "<profile>"`), wait for the
+   panes to draw, `tmt shot` (it prints where it saved the PNG).
+2. `tmt art compare <run>/refs/primary.png <shot.png> --out <run>/compare-<n>.png`
+   and Read the side-by-side.
+3. Score it honestly against the playbook's seven rules and the reference: palette from the
+   art repeated 3+ times? one focal element? real art? living data? one frame treatment?
+   readable text, art uncovered? icons rendering (tofu boxes = missing Nerd Font)?
+   anything a dotfiles.lol viewer would call default or empty?
+4. Anything fails or the reference clearly looks better: fix it (new run: stage, plan,
+   approve, apply) and go to 1. Swap the asset if the art is the weak part.
+Stop only when the shot holds up next to the reference. Show the user the final
+comparison. Read [references/polish.md](references/polish.md).
 
 ## Finish
 
@@ -239,8 +262,9 @@ times before/after, and anything that couldn't be done with the closest alternat
 - One run = one coherent change. Never write outside a run.
 - Install only what the user accepted (in Asked and in the plan); do propose every tool the
   look needs. Prefer per-user installs.
-- Generated or user-owned images only. Third-party screenshots are linked; download one
-  only as the user's anchor, kept local.
+- Images: any art that fits the request, from anywhere (wallpaper sites, the user's links,
+  rice repos), downloaded into the run and installed on the user's machine for their
+  personal use. Never commit third-party art to this repo.
 - Never print secrets from existing configs (tokens in rc files, env exports).
 - No shell access (can't run `tmt`)? Say so, change nothing, and give the exact `tmt`
   commands. If you also offer hand edits, put "copy the file first" (backup) as step 1.
