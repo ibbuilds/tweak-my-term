@@ -289,3 +289,12 @@ test('html: an audio visualizer pane (cava) draws bars in more than one palette 
   assert.ok(rows.length >= 4, `bars stand ${rows.length} rows tall`);
   assert.ok(new Set(body.match(/class="a\d"/g)).size >= 2, 'a gradient, not one color');
 });
+
+test('panes show the background image like the terminal does, not a solid fill over it', () => {
+  const R = require('../../kit/raster');
+  const image = R.create(8, 8, '#ff00aa');
+  const html = V.html({ look: withLayout(THREE), background: { image, opacity: 0.4 } });
+  const rule = /\.pane\{[^}]*\}/.exec(html)[0];
+  assert.match(rule, /url\(data:image\/png;base64,/, 'each pane draws the image');
+  assert.match(rule, /rgba\(\d+,\d+,\d+,0\.6\)/, 'the scheme background lies over it at 1 - opacity');
+});

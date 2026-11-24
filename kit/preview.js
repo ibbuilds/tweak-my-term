@@ -300,7 +300,10 @@ function html({ look, palette, background, prompt } = {}) {
   const rowsHtml = rows.map((r) => `<tr class="${r.ok ? 'ok' : 'bad'}"><td>${esc(r.pair)}</td><td class="n">${r.ratio.toFixed(2)}:1</td><td class="n">${r.min}:1</td><td>${r.ok ? '✔ pass' : '✘ below'}</td></tr>`).join('');
 
   const screenBg = opacity < 1 ? `background:rgba(${C.hexToRgb(pal.background).join(',')},${opacity})` : 'background:var(--bg)';
-  const bgLayer = bg ? `<div class="bgimg" style="background-image:url(${bg.uri});${cssFit(bg.fit, bg.align)};opacity:${bg.opacity}"></div>` : '';
+  const bgLayer = bg && !lay.arrangement ? `<div class="bgimg" style="background-image:url(${bg.uri});${cssFit(bg.fit, bg.align)};opacity:${bg.opacity}"></div>` : '';
+  // Windows Terminal (and most terminals with panes) draws the image in every pane, under the scheme color at 1 - opacity.
+  const veilOver = bg ? `rgba(${C.hexToRgb(pal.background).join(',')},${Number((1 - bg.opacity).toFixed(3))})` : '';
+  const paneBg = bg ? `background:linear-gradient(${veilOver},${veilOver}),url(${bg.uri}) var(--bg);${cssFit(bg.fit, bg.align).replace(/;background-repeat:[^;]*/, '')};background-repeat:no-repeat` : screenBg;
   const desc = look.description ? `<p class="desc">${esc(look.description)}</p>` : '';
   const mood = look.mood && look.mood.length ? `<ul class="mood">${look.mood.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>` : '';
 
@@ -338,7 +341,7 @@ ${ansiCss}.b{font-weight:bold}
 .layout{position:relative;z-index:1;display:flex;min-height:300px;aspect-ratio:16/10;padding:${gap}px}
 .layout>.split,.cell{display:flex;flex:1 1 0;min-width:0;min-height:0}
 .split{display:flex;flex:1 1 0;min-width:0;min-height:0}.split.row{flex-direction:row}.split.column{flex-direction:column}
-.pane{flex:1 1 0;min-width:0;overflow:hidden;${screenBg};border:1px solid ${C.mix(pal.background, pal.foreground, 0.14)};border-radius:${gap ? 8 : 0}px}
+.pane{flex:1 1 0;min-width:0;overflow:hidden;${paneBg};border:1px solid ${C.mix(pal.background, pal.foreground, 0.14)};border-radius:${gap ? 8 : 0}px}
 .pane.focus{border-color:var(--accent)}
 .pane:not(.focus) pre{opacity:.72}
 .big{display:block;line-height:1}
