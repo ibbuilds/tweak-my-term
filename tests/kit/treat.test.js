@@ -29,28 +29,28 @@ test('fit cover: crops to the aspect, honoring alignment', () => {
 
 test('fit cover: align takes "right,center" style words and rejects unknown ones', () => {
   const src = H.blocks(400, 200, [[0, 0, 200, 200, '#FF0000'], [200, 0, 200, 200, '#0000FF']]);
-  assert.deepStrictEqual(px(T.fit(src, 100, 100, { align: 'right,center' }), 10, 50), [0, 0, 255, 255]); // cc-optimizer-allow: asserts the new fit options
-  assert.deepStrictEqual(px(T.fit(src, 100, 100, { align: 'left center' }), 90, 50), [255, 0, 0, 255]); // cc-optimizer-allow: asserts the new fit options
-  assert.throws(() => T.fit(src, 100, 100, { align: 'rigth' }), /align must be/); // cc-optimizer-allow: asserts the new fit options
+  assert.deepStrictEqual(px(T.fit(src, 100, 100, { align: 'right,center' }), 10, 50), [0, 0, 255, 255]);
+  assert.deepStrictEqual(px(T.fit(src, 100, 100, { align: 'left center' }), 90, 50), [255, 0, 0, 255]);
+  assert.throws(() => T.fit(src, 100, 100, { align: 'rigth' }), /align must be/);
 });
 
 test('fit cover: focus puts a source point at the crop center, clamped to the image', () => {
   // 600x200 source: red | green | blue thirds; a 200x200 window is exactly one third.
   const src = H.blocks(600, 200, [[0, 0, 200, 200, '#FF0000'], [200, 0, 200, 200, '#00FF00'], [400, 0, 200, 200, '#0000FF']]);
-  const mid = (o) => px(T.fit(src, 100, 100, o), 50, 50); // cc-optimizer-allow: asserts the new fit options
+  const mid = (o) => px(T.fit(src, 100, 100, o), 50, 50);
   assert.deepStrictEqual(mid({ focus: [0.5, 0.5] }), [0, 255, 0, 255]);
   assert.deepStrictEqual(mid({ focus: [0.8, 0.5] }), [0, 0, 255, 255]);
   assert.deepStrictEqual(mid({ focus: [0.1, 0.5] }), [255, 0, 0, 255]);
   // 0.05 would put the window past the left edge: clamped, so the left third stays whole
-  assert.deepStrictEqual(px(T.fit(src, 100, 100, { focus: [0.05, 0.5] }), 95, 50), [255, 0, 0, 255]); // cc-optimizer-allow: asserts the new fit options
+  assert.deepStrictEqual(px(T.fit(src, 100, 100, { focus: [0.05, 0.5] }), 95, 50), [255, 0, 0, 255]);
   // focus wins over align
   assert.deepStrictEqual(mid({ focus: [0.5, 0.5], align: 'right' }), [0, 255, 0, 255]);
-  assert.throws(() => T.fit(src, 100, 100, { focus: [1.5, 0] }), /focus must be/); // cc-optimizer-allow: asserts the new fit options
+  assert.throws(() => T.fit(src, 100, 100, { focus: [1.5, 0] }), /focus must be/);
 });
 
 test('fit contain: offset places the image inside the canvas', () => {
   const src = H.flat(100, 50, '#FF0000');
-  const at = (offset) => T.fit(src, 200, 200, { mode: 'contain', background: '#000000', offset }); // cc-optimizer-allow: asserts the new fit options
+  const at = (offset) => T.fit(src, 200, 200, { mode: 'contain', background: '#000000', offset });
   assert.deepStrictEqual(px(at([0.5, 0]), 100, 10), [255, 0, 0, 255]);
   assert.deepStrictEqual(px(at([0.5, 0]), 100, 150), [0, 0, 0, 255]);
   assert.deepStrictEqual(px(at([0.5, 1]), 100, 190), [255, 0, 0, 255]);
