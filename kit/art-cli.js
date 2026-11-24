@@ -41,6 +41,9 @@ const HELP = `tmt art: build the visual anchor, the background and the palette
   tmt art compare <target.png> <shot.png> [--out side.png] [--height 900]
       the reference terminal and a screenshot of the real result side by side, to judge the result against its target
 
+  tmt art sixel <image> <out.six> [--width px] [--colors 128]
+      real art as a sixel file for Windows Terminal/WezTerm panes (cat it, or fastfetch logo type raw)
+
 Paths inside look.json are relative to the look file. Add --json for machine-readable output.`;
 
 const ALLOWED = {
@@ -53,6 +56,7 @@ const ALLOWED = {
   preview: ['out', 'swatch', 'png'],
   icon: ['motif', 'palette', 'size', 'accent'],
   compare: ['out', 'height'],
+  sixel: ['width', 'colors'],
 };
 const BOOLEAN = new Set(['json', 'invert', 'help']);
 
@@ -193,6 +197,20 @@ function cmdScene(pos, flags, json) {
   image.save(img, pos[0]);
   const data = { file: path.resolve(pos[0]), width, height, preset: presetName, seed, bytes: fs.statSync(pos[0]).size, ms: Date.now() - t0 };
   return emit(json, data, `Painted ${presetName} ${width}x${height} (seed ${seed}) in ${data.ms} ms -> ${pos[0]} (${data.bytes} bytes)`);
+}
+
+// Real art as sixel: resize to --width pixels (aspect kept), reduce colors, write the escape string.
+function cmdSixel(pos, flags, json) {
+  need(pos, 2, 'tmt art sixel <image> <out.six> [--width px] [--colors 128]');
+  const R = require('./raster');
+  let img = image.load(pos[0]);
+  const width = num(flags, 'width', 8, 4000);
+  if (width && width !== img.width) img = R.resize(img, width, Math.max(1, Math.round(img.height * width / img.width)));
+  const text = require('./sixel').encode(img, { colors: num(flags, 'colors', 2, 256) || 128 });
+  fs.mkdirSync(path.dirname(path.resolve(pos[1])), { recursive: true });
+  fs.writeFileSync(pos[1], text, 'latin1');
+  return emit(json, { out: path.resolve(pos[1]), width: img.width, height: img.height, bytes: text.length },
+    `Wrote ${path.resolve(pos[1])} (${img.width}x${img.height} px sixel, ${text.length} bytes). Show it: cat it in the pane, or fastfetch "logo": {"type": "raw", "source": <file>, "width": <cols>, "height": <rows>}.`);
 }
 
 // The target (reference terminal) left, the real screenshot right, same height, for judging the result.
@@ -385,7 +403,7 @@ function cmdPreview(pos, flags, json) {
   return emit(json, data, `Wrote ${out} (${data.bytes} bytes)${data.swatch ? `\nWrote ${flags.swatch}` : ''}${shotNote}\nOpen it in a browser and approve the look before anything is applied.`);
 }
 
-const COMMANDS = { scene: cmdScene, treat: cmdTreat, palette: cmdPalette, scheme: cmdScheme, contrast: cmdContrast, ascii: cmdAscii, preview: cmdPreview, icon: cmdIcon, compare: cmdCompare };
+const COMMANDS = { scene: cmdScene, treat: cmdTreat, palette: cmdPalette, scheme: cmdScheme, contrast: cmdContrast, ascii: cmdAscii, preview: cmdPreview, icon: cmdIcon, compare: cmdCompare, sixel: cmdSixel };
 
 function main(argv = []) {
   const { flags, pos } = parseArgs(argv);
