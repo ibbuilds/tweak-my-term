@@ -1,0 +1,544 @@
+{
+  "about": "The benchmark set from docs/redesign-plan.md section 6.1: 10 references (7 dev, 3 holdout), all rated 5/5. Facts only; screenshots are fetched from the source links when a run needs them and are never committed.",
+  "rectsFormat": "rects: \"todo\" until the terminal windows are measured in the downloaded screenshot as [{\"x\",\"y\",\"w\",\"h\"}] in image pixels (after crop); boxes holds the rough annotated fractions meanwhile.",
+  "holdout": "The holdout split runs only at milestones. Fixes target element classes, never ref ids.",
+  "refs": [
+    {
+      "id": "pzs6wb",
+      "split": "dev",
+      "windows": 5,
+      "layout": "bento",
+      "runs": [
+        "fetch",
+        "clock",
+        "bonsai",
+        "cava",
+        "music"
+      ],
+      "frame": "rounded, translucent over wallpaper, One Dark green",
+      "repo": {
+        "status": "history-rewritten",
+        "note": "HEAD is now a Hyprland/Ghostty setup; pixels plus vision"
+      },
+      "why": "baseline exists (compare-4, dash1)",
+      "source": {
+        "reddit": "https://redd.it/pzs6wb",
+        "dataset": "awesome-dotfiles rice-details.json (the data behind dotfiles.lol)"
+      },
+      "rects": "todo",
+      "boxes": {
+        "unit": "fraction of the full screenshot, from catalog/inspiration/annotations.json (rough, not pixel-measured)",
+        "values": [
+          [
+            0.014,
+            0.05,
+            0.31,
+            0.243
+          ],
+          [
+            0.014,
+            0.307,
+            0.31,
+            0.376
+          ],
+          [
+            0.333,
+            0.05,
+            0.382,
+            0.634
+          ],
+          [
+            0.724,
+            0.05,
+            0.262,
+            0.634
+          ],
+          [
+            0.014,
+            0.7,
+            0.972,
+            0.285
+          ]
+        ]
+      }
+    },
+    {
+      "id": "o7p1ff",
+      "split": "dev",
+      "windows": 4,
+      "layout": "grid",
+      "runs": [
+        "tty-clock",
+        "fetch+shell",
+        "ncmpcpp",
+        "cava"
+      ],
+      "frame": "square, opaque, flat slate gaps",
+      "repo": {
+        "status": "pinned",
+        "commit": "2ee2163",
+        "files": [
+          "alacritty.yml",
+          "ncmpcpp",
+          "neofetch",
+          "picom"
+        ]
+      },
+      "why": "best repo-driven case",
+      "source": {
+        "reddit": "https://redd.it/o7p1ff",
+        "dataset": "awesome-dotfiles rice-details.json (the data behind dotfiles.lol)"
+      },
+      "rects": "todo",
+      "boxes": {
+        "unit": "fraction of the full screenshot, from catalog/inspiration/annotations.json (rough, not pixel-measured)",
+        "values": [
+          [
+            0.183,
+            0.267,
+            0.299,
+            0.13
+          ],
+          [
+            0.183,
+            0.413,
+            0.299,
+            0.333
+          ],
+          [
+            0.492,
+            0.267,
+            0.3,
+            0.336
+          ],
+          [
+            0.492,
+            0.619,
+            0.3,
+            0.128
+          ]
+        ]
+      }
+    },
+    {
+      "id": "ol1cep",
+      "split": "dev",
+      "windows": 5,
+      "layout": "grid",
+      "runs": [
+        "logs",
+        "top",
+        "dot art",
+        "matrix",
+        "tree"
+      ],
+      "frame": "thin blue borders on navy",
+      "repo": {
+        "status": "pinned"
+      },
+      "why": "thin borders, flat, dense text",
+      "source": {
+        "reddit": "https://redd.it/ol1cep",
+        "dataset": "awesome-dotfiles rice-details.json (the data behind dotfiles.lol)"
+      },
+      "rects": "todo",
+      "boxes": {
+        "unit": "fraction of the full screenshot, from catalog/inspiration/annotations.json (rough, not pixel-measured)",
+        "values": [
+          [
+            0.025,
+            0.089,
+            0.419,
+            0.3
+          ],
+          [
+            0.456,
+            0.089,
+            0.519,
+            0.52
+          ],
+          [
+            0.025,
+            0.411,
+            0.419,
+            0.544
+          ],
+          [
+            0.456,
+            0.631,
+            0.378,
+            0.324
+          ],
+          [
+            0.847,
+            0.631,
+            0.128,
+            0.324
+          ]
+        ]
+      }
+    },
+    {
+      "id": "jcsghb",
+      "split": "dev",
+      "windows": 3,
+      "layout": "tiled, no gaps",
+      "runs": [
+        "neofetch",
+        "cmatrix",
+        "htop"
+      ],
+      "frame": "i3 title strips, green on black",
+      "repo": {
+        "status": "pinned"
+      },
+      "why": "tiled plus title strips",
+      "source": {
+        "reddit": "https://redd.it/jcsghb",
+        "dataset": "awesome-dotfiles rice-details.json (the data behind dotfiles.lol)"
+      },
+      "rects": "todo",
+      "boxes": {
+        "unit": "fraction of the full screenshot, from catalog/inspiration/annotations.json (rough, not pixel-measured)",
+        "values": [
+          [
+            0,
+            0.5,
+            0.498,
+            0.484
+          ],
+          [
+            0.5,
+            0.5,
+            0.5,
+            0.243
+          ],
+          [
+            0.5,
+            0.7425,
+            0.5,
+            0.242
+          ]
+        ]
+      },
+      "crop": "crop the bottom screen"
+    },
+    {
+      "id": "otuczr",
+      "split": "dev",
+      "windows": 1,
+      "layout": "single",
+      "runs": [
+        "bonsai",
+        "quote box",
+        "prompt"
+      ],
+      "frame": "white border, monochrome with green/yellow",
+      "repo": {
+        "status": "not-probed",
+        "host": "GitLab",
+        "note": "pixels path"
+      },
+      "why": "single window",
+      "source": {
+        "reddit": "https://redd.it/otuczr",
+        "dataset": "awesome-dotfiles rice-details.json (the data behind dotfiles.lol)"
+      },
+      "rects": "todo",
+      "boxes": {
+        "unit": "fraction of the full screenshot, from catalog/inspiration/annotations.json (rough, not pixel-measured)",
+        "values": [
+          [
+            0.624,
+            0.111,
+            0.341,
+            0.802
+          ]
+        ]
+      },
+      "crop": "the left window is a PDF viewer (excluded)"
+    },
+    {
+      "id": "tc3kd0",
+      "split": "dev",
+      "windows": 2,
+      "layout": "floating",
+      "runs": [
+        "vim",
+        "neofetch"
+      ],
+      "frame": "frosted, rounded, translucent",
+      "repo": {
+        "status": "pinned",
+        "license": "MIT"
+      },
+      "why": "glass/blur",
+      "source": {
+        "reddit": "https://redd.it/tc3kd0",
+        "dataset": "awesome-dotfiles rice-details.json (the data behind dotfiles.lol)"
+      },
+      "rects": "todo",
+      "boxes": {
+        "unit": "fraction of the full screenshot, from catalog/inspiration/annotations.json (rough, not pixel-measured)",
+        "values": [
+          [
+            0.034,
+            0.101,
+            0.42,
+            0.59
+          ],
+          [
+            0.494,
+            0.322,
+            0.442,
+            0.583
+          ]
+        ]
+      }
+    },
+    {
+      "id": "ufyxr2",
+      "split": "dev",
+      "windows": 4,
+      "layout": "tiled",
+      "runs": [
+        "file manager + image preview",
+        "cava",
+        "ncmpcpp",
+        "pipes"
+      ],
+      "frame": "thick crimson borders",
+      "repo": {
+        "status": "wrong-repo",
+        "note": "upstream bspwm; pixels path"
+      },
+      "why": "thick colored borders, image preview",
+      "source": {
+        "reddit": "https://redd.it/ufyxr2",
+        "dataset": "awesome-dotfiles rice-details.json (the data behind dotfiles.lol)"
+      },
+      "rects": "todo",
+      "boxes": {
+        "unit": "fraction of the full screenshot, from catalog/inspiration/annotations.json (rough, not pixel-measured)",
+        "values": [
+          [
+            0.011,
+            0.042,
+            0.521,
+            0.627
+          ],
+          [
+            0.552,
+            0.044,
+            0.436,
+            0.476
+          ],
+          [
+            0.552,
+            0.544,
+            0.437,
+            0.409
+          ],
+          [
+            0.011,
+            0.691,
+            0.523,
+            0.262
+          ]
+        ]
+      }
+    },
+    {
+      "id": "oyf8s0",
+      "split": "holdout",
+      "windows": 5,
+      "layout": "tiled",
+      "runs": [
+        "vim+git split with status bar",
+        "pixel ricebowl",
+        "sysinfo swatches",
+        "ncmpcpp",
+        "pixel skulls"
+      ],
+      "frame": "thin light borders, retro",
+      "repo": {
+        "status": "wrong-repo",
+        "note": "repo is the 2bwm window manager itself"
+      },
+      "why": "pixel art, custom content",
+      "source": {
+        "reddit": "https://redd.it/oyf8s0",
+        "dataset": "awesome-dotfiles rice-details.json (the data behind dotfiles.lol)"
+      },
+      "rects": "todo",
+      "boxes": {
+        "unit": "fraction of the full screenshot, from catalog/inspiration/annotations.json (rough, not pixel-measured)",
+        "values": [
+          [
+            0.098,
+            0.144,
+            0.388,
+            0.711
+          ],
+          [
+            0.496,
+            0.148,
+            0.169,
+            0.349
+          ],
+          [
+            0.683,
+            0.148,
+            0.154,
+            0.349
+          ],
+          [
+            0.496,
+            0.518,
+            0.342,
+            0.171
+          ],
+          [
+            0.496,
+            0.708,
+            0.342,
+            0.146
+          ]
+        ]
+      }
+    },
+    {
+      "id": "16xincq",
+      "split": "holdout",
+      "windows": 5,
+      "layout": "tiled",
+      "runs": [
+        "fetch",
+        "file manager",
+        "editor",
+        "btop",
+        "cava"
+      ],
+      "frame": "light paper, red borders",
+      "repo": {
+        "status": "pinned"
+      },
+      "why": "light theme",
+      "source": {
+        "reddit": "https://redd.it/16xincq",
+        "dataset": "awesome-dotfiles rice-details.json (the data behind dotfiles.lol)"
+      },
+      "rects": "todo",
+      "boxes": {
+        "unit": "fraction of the full screenshot, from catalog/inspiration/annotations.json (rough, not pixel-measured)",
+        "values": [
+          [
+            0.028,
+            0.028,
+            0.287,
+            0.082
+          ],
+          [
+            0.028,
+            0.113,
+            0.287,
+            0.08
+          ],
+          [
+            0.323,
+            0.028,
+            0.23,
+            0.166
+          ],
+          [
+            0.56,
+            0.028,
+            0.411,
+            0.161
+          ],
+          [
+            0.026,
+            0.198,
+            0.95,
+            0.049
+          ]
+        ]
+      },
+      "crop": "crop the top panel of the collage"
+    },
+    {
+      "id": "i60b10",
+      "split": "holdout",
+      "windows": 5,
+      "layout": "tiled",
+      "runs": [
+        "fetch+art",
+        "nvim",
+        "ytop",
+        "ncmpcpp visualizer",
+        "cowsay"
+      ],
+      "frame": "gruvbox pixel",
+      "repo": {
+        "status": "pinned",
+        "license": "MIT"
+      },
+      "why": "gruvbox pixel",
+      "source": {
+        "reddit": "https://redd.it/i60b10",
+        "dataset": "awesome-dotfiles rice-details.json (the data behind dotfiles.lol)"
+      },
+      "rects": "todo",
+      "boxes": {
+        "unit": "fraction of the full screenshot, from catalog/inspiration/annotations.json (rough, not pixel-measured)",
+        "values": [
+          [
+            0.021,
+            0.028,
+            0.359,
+            0.141
+          ],
+          [
+            0.021,
+            0.522,
+            0.563,
+            0.256
+          ],
+          [
+            0.612,
+            0.528,
+            0.366,
+            0.216
+          ],
+          [
+            0.021,
+            0.809,
+            0.566,
+            0.166
+          ],
+          [
+            0.608,
+            0.766,
+            0.369,
+            0.216
+          ]
+        ]
+      },
+      "crop": "crop one monitor"
+    }
+  ],
+  "reserves": [
+    {
+      "id": "pgyovf",
+      "why": "dense dashboard"
+    },
+    {
+      "id": "vv0i0b",
+      "why": "everblush, title bars"
+    },
+    {
+      "id": "s2u052",
+      "why": "neon rounded cards; collage"
+    }
+  ]
+}
