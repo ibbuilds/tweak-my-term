@@ -256,3 +256,15 @@ test('art icon writes a PNG for a tab and an ICO for the app', () => {
   assert.ok(ico.readUInt16LE(4) >= 3, 'several sizes in the ICO');
   assert.match(art('icon', 'x.png', '--motif', 'nope', '--palette', look).stderr, /motif must be one of/);
 });
+
+test('compare puts the target and the screenshot side by side at one height', () => {
+  const a = R.create(200, 100, '#ff0000'), b = R.create(100, 100, '#0000ff');
+  png.encode && fs.writeFileSync(path.join(tmp, 'cmp-a.png'), png.encode(a));
+  fs.writeFileSync(path.join(tmp, 'cmp-b.png'), png.encode(b));
+  const r = j('compare', 'cmp-a.png', 'cmp-b.png', '--out', 'cmp.png', '--height', '50');
+  const img = decode('cmp.png');
+  assert.strictEqual(img.height, 50 + r.label);
+  assert.strictEqual(img.width, 100 + r.gap + 50);
+  assert.deepStrictEqual(px(img, 10, r.label + 10).slice(0, 3), [255, 0, 0]);
+  assert.deepStrictEqual(px(img, 100 + r.gap + 10, r.label + 10).slice(0, 3), [0, 0, 255]);
+});

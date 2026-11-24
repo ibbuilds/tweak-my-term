@@ -38,6 +38,9 @@ const HELP = `tmt art: build the visual anchor, the background and the palette
   tmt art preview <look.json> [--out preview.html] [--swatch swatch.png] [--png preview.png]
       mock terminal page with the real palette, font, background and prompt, for approval; --png renders it with a local Chromium-family browser
 
+  tmt art compare <target.png> <shot.png> [--out side.png] [--height 900]
+      the reference terminal and a screenshot of the real result side by side, to judge the result against its target
+
 Paths inside look.json are relative to the look file. Add --json for machine-readable output.`;
 
 const ALLOWED = {
@@ -49,6 +52,7 @@ const ALLOWED = {
   ascii: ['cols', 'charset', 'color', 'palette', 'out', 'invert'],
   preview: ['out', 'swatch', 'png'],
   icon: ['motif', 'palette', 'size', 'accent'],
+  compare: ['out', 'height'],
 };
 const BOOLEAN = new Set(['json', 'invert', 'help']);
 
@@ -189,6 +193,24 @@ function cmdScene(pos, flags, json) {
   image.save(img, pos[0]);
   const data = { file: path.resolve(pos[0]), width, height, preset: presetName, seed, bytes: fs.statSync(pos[0]).size, ms: Date.now() - t0 };
   return emit(json, data, `Painted ${presetName} ${width}x${height} (seed ${seed}) in ${data.ms} ms -> ${pos[0]} (${data.bytes} bytes)`);
+}
+
+// The target (reference terminal) left, the real screenshot right, same height, for judging the result.
+function cmdCompare(pos, flags, json) {
+  need(pos, 2, 'tmt art compare <target.png> <shot.png> --out side.png [--height 900]');
+  const R = require('./raster');
+  const out = str(flags, 'out') || 'compare.png';
+  const height = num(flags, 'height', 50, 4000) || 900;
+  const gap = 16, label = 6;
+  const imgs = pos.slice(0, 2).map((p) => image.load(p)).map((im) => R.resize(im, Math.max(1, Math.round(im.width * height / im.height)), height));
+  const canvas = R.create(imgs[0].width + gap + imgs[1].width, height + label, '#808080');
+  R.fillRect(canvas, 0, 0, imgs[0].width, label, '#2dd4bf');
+  R.fillRect(canvas, imgs[0].width + gap, 0, imgs[1].width, label, '#f472b6');
+  R.composite(canvas, imgs[0], { x: 0, y: label });
+  R.composite(canvas, imgs[1], { x: imgs[0].width + gap, y: label });
+  image.save(canvas, out);
+  return emit(json, { out: path.resolve(out), width: canvas.width, height: canvas.height, gap, label }, `Wrote ${path.resolve(out)} (target left, teal bar; result right, pink bar)
+Next: Read it. Go element by element (background, font, padding, colors, prompt, panes, extras): where the right side falls short of the left, fix it in a new run.`);
 }
 
 function cmdIcon(pos, flags, json) {
@@ -363,7 +385,7 @@ function cmdPreview(pos, flags, json) {
   return emit(json, data, `Wrote ${out} (${data.bytes} bytes)${data.swatch ? `\nWrote ${flags.swatch}` : ''}${shotNote}\nOpen it in a browser and approve the look before anything is applied.`);
 }
 
-const COMMANDS = { scene: cmdScene, treat: cmdTreat, palette: cmdPalette, scheme: cmdScheme, contrast: cmdContrast, ascii: cmdAscii, preview: cmdPreview, icon: cmdIcon };
+const COMMANDS = { scene: cmdScene, treat: cmdTreat, palette: cmdPalette, scheme: cmdScheme, contrast: cmdContrast, ascii: cmdAscii, preview: cmdPreview, icon: cmdIcon, compare: cmdCompare };
 
 function main(argv = []) {
   const { flags, pos } = parseArgs(argv);
