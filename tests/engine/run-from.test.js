@@ -106,3 +106,17 @@ test('a new run notes the open run it sets aside', () => {
   const a = run.newRun();
   assert.strictEqual(run.newRun().setAside.id, a.id);
 });
+
+test('new --from carries drafts kept in any folder of the run, not only files/', () => {
+  freshHome();
+  const { st: a, dir } = designedRun();
+  fs.mkdirSync(path.join(dir, 'out', 'cfg'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'out', 'cfg', 'w.lua'), 'round one');
+  run.stageFile('write', '~/w.lua', path.join(dir, 'out', 'cfg', 'w.lua'));
+  const b = run.newRun({ from: a.id, force: true });
+  const draft = path.join(run.runDir(b.id), 'out', 'cfg', 'w.lua');
+  assert.strictEqual(read(draft), 'round one', 'the draft is in the new run');
+  fs.writeFileSync(draft, 'round two');
+  const p = run.plan();
+  assert.match(p.files[0].diff || '', /round two/, 'editing the carried draft changes the plan');
+});

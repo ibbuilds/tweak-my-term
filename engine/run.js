@@ -103,6 +103,12 @@ function newRun({ force = false, note = '', from = null } = {}) {
 function carryOver(st, parent) {
   const from = runDir(parent.id), to = runDir(st.id);
   for (const name of CARRIED) if (fs.existsSync(path.join(from, name))) fs.cpSync(path.join(from, name), path.join(to, name), { recursive: true });
+  // drafts the agent kept elsewhere in the run folder (out/, cfg/ ...) come along too
+  for (const f of parent.files) {
+    if (!f.draft || fs.existsSync(path.join(to, f.draft)) || !fs.existsSync(path.join(from, f.draft))) continue;
+    fs.mkdirSync(path.dirname(path.join(to, f.draft)), { recursive: true });
+    fs.copyFileSync(path.join(from, f.draft), path.join(to, f.draft));
+  }
   for (const f of parent.files) {
     const draft = f.draft && fs.existsSync(path.join(to, f.draft)) ? f.draft : null;
     const buf = fs.readFileSync(path.join(draft ? to : from, draft || f.source));
