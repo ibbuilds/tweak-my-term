@@ -68,3 +68,17 @@ test('bad colors are rejected', () => {
   assert.throws(() => C.script({ stops: ['nope'] }), /#RRGGBB/);
   assert.throws(() => C.script({ stops: ['#ffffff'], dateColor: 'x' }), /#RRGGBB/);
 });
+
+test('redraws in place: one clear at start, then home + erase, never a trailing newline that scrolls', () => {
+  const dir = tmp(), file = path.join(dir, 'clock.js');
+  fs.writeFileSync(file, C.script({ stops: ['#ff0000', '#0000ff'], dateColor: '#e9bf3d' }));
+  const r = spawnSync(process.execPath, [file], { encoding: 'utf8', env: { ...process.env, TMT_CLOCK_ONCE: '', TMT_CLOCK_FRAMES: '3', COLUMNS: '60', LINES: '14', TMT_CLOCK_NOW: '2026-11-24T09:41:00' } });
+  assert.strictEqual(r.status, 0, r.stderr);
+  assert.strictEqual((r.stdout.match(/\x1b\[2J/g) || []).length, 1, 'only the first draw clears the screen');
+  const frames = r.stdout.split('\x1b[H').slice(1);
+  assert.strictEqual(frames.length, 3);
+  for (const f of frames) {
+    assert.ok(!/\n(\x1b\[[0-9;]*m)*$/.test(f.replace(/\x1b\[\?25[hl]/g, '')), 'a frame must not end in a newline');
+    assert.ok(f.includes('\x1b[K') && f.includes('\x1b[J'), 'lines erase to the end, then the rest of the screen');
+  }
+});

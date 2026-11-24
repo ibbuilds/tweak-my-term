@@ -42,7 +42,9 @@ function clockMain(cfg) {
     const height = 5 * unit + 2;
     const top = Math.max(0, Math.floor((rows - height) / 2));
     const left = Math.max(0, Math.floor((cols - width) / 2));
-    let out = (once ? '' : '\x1b[H\x1b[2J') + bg + '\n'.repeat(top);
+    // redraw in place: home, erase each line to its end, erase below; never end on a newline (it scrolls the pane)
+    const nl = once ? '\n' : '\x1b[K\n';
+    let out = (once ? '' : '\x1b[H') + bg + nl.repeat(top);
     for (let y = 0; y < 5; y++) {
       let line = ' '.repeat(left), x = 0;
       glyphs.forEach((g, gi) => {
@@ -53,10 +55,10 @@ function clockMain(cfg) {
         }
         if (gi < glyphs.length - 1) { line += ' '.repeat(unit * 2); x += unit * 2; }
       });
-      for (let k = 0; k < unit; k++) out += line + reset + '\n';
+      for (let k = 0; k < unit; k++) out += line + reset + bg + nl;
     }
     const dateColor = `\x1b[38;2;${cfg.dateColor.join(';')}m`;
-    out += '\n' + ' '.repeat(Math.max(0, Math.floor((cols - date.length * 2) / 2))) + dateColor + date + reset;
+    out += nl + ' '.repeat(Math.max(0, Math.floor((cols - date.length * 2) / 2))) + dateColor + date + reset + (once ? '' : bg + '\x1b[K\x1b[J');
     process.stdout.write(out + (once ? '\n' : ''));
   }
 
@@ -65,6 +67,8 @@ function clockMain(cfg) {
   process.on('exit', () => process.stdout.write('\x1b[0m\x1b[?25h'));
   process.on('SIGINT', () => process.exit(0));
   frame();
+  const frames = Number(process.env.TMT_CLOCK_FRAMES) || 0; // tests: draw n frames, then exit
+  if (frames) { for (let i = 1; i < frames; i++) frame(); return; }
   setInterval(frame, 1000);
   process.stdout.on('resize', frame);
 }
