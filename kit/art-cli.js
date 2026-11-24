@@ -1,5 +1,5 @@
 'use strict';
-// `tmt art ...`: scene, treat, palette, scheme, contrast, ascii, preview, icon, compare, sixel, banner, clock, bonsai. main(argv) gets the raw args after `art`.
+// `tmt art ...`: scene, treat, palette, scheme, contrast, ascii, preview, icon, compare, sixel, banner, clock, bonsai, dash. main(argv) gets the raw args after `art`.
 // Errors are thrown as Error with a readable message; the caller prints them.
 const fs = require('fs');
 const path = require('path');
@@ -55,6 +55,11 @@ const HELP = `tmt art: build the visual anchor, the background and the palette
   tmt art bonsai <out.js> [--trunk "#hex"] [--leaves "#a,#b"] [--pot "#hex"] [--seed n] [--message "text"]
       a standalone bonsai script (cbonsai for any OS, no dependencies): a seeded ASCII tree grows in the pane above
       a pot, sized to it, then stays and regrows after ten minutes; run it in a pane with: node <out.js>
+  tmt art dash <out.js> --config dash.json
+      a card dashboard for one pane (the bento look): rounded, titled cards on a weighted grid with gaps, each a
+      widget (fetch, clock, bonsai, bars, cmd, swatch, text); with "fill" the gaps show the wallpaper. Config:
+      { accent, frame, fill, text, dim, gap, cols: [3,4,3], rows: [2,3,2], cards: [{ widget, at: [col,row],
+      span: [c,r], title, ... }] }; cmd cards take "cmd" and "every" (seconds); run it with: node <out.js>
 
 Paths inside look.json are relative to the look file. Add --json for machine-readable output.`;
 
@@ -72,6 +77,7 @@ const ALLOWED = {
   banner: ['stops', 'shadow', 'tagline', 'tagline-color', 'scale'],
   clock: ['stops', 'date-color', 'bg'],
   bonsai: ['trunk', 'leaves', 'pot', 'seed', 'message'],
+  dash: ['config'],
 };
 const BOOLEAN = new Set(['json', 'invert', 'help', 'mono']);
 
@@ -261,6 +267,19 @@ function cmdBonsai(pos, flags, json) {
   fs.writeFileSync(pos[0], src);
   const data = { out: path.resolve(pos[0]), bytes: Buffer.byteLength(src) };
   return emit(json, data, `Wrote ${data.out} (${data.bytes} bytes). Run it in a pane: node ${pos[0]} (Ctrl+C to stop; TMT_BONSAI_ONCE=1 prints the grown tree once).`);
+}
+
+function cmdDash(pos, flags, json) {
+  const usage = 'tmt art dash <out.js> --config dash.json';
+  need(pos, 1, usage);
+  if (!flags.config) throw new Error(`--config is required: ${usage}`);
+  let cfg;
+  try { cfg = JSON.parse(fs.readFileSync(str(flags, 'config'), 'utf8')); } catch (e) { throw new Error(`--config: ${e.message}`); }
+  const src = require('./dash').script(cfg);
+  fs.mkdirSync(path.dirname(path.resolve(pos[0])), { recursive: true });
+  fs.writeFileSync(pos[0], src);
+  const data = { out: path.resolve(pos[0]), bytes: Buffer.byteLength(src) };
+  return emit(json, data, `Wrote ${data.out} (${data.bytes} bytes). Run it in a pane: node ${pos[0]} (q or Ctrl+C quits; TMT_DASH_ONCE=1 prints one frame).`);
 }
 
 function cmdClock(pos, flags, json) {
@@ -476,7 +495,7 @@ function cmdPreview(pos, flags, json) {
   return emit(json, data, `Wrote ${out} (${data.bytes} bytes)${data.swatch ? `\nWrote ${flags.swatch}` : ''}${shotNote}\nOpen it in a browser and approve the look before anything is applied.`);
 }
 
-const COMMANDS = { scene: cmdScene, treat: cmdTreat, palette: cmdPalette, scheme: cmdScheme, contrast: cmdContrast, ascii: cmdAscii, preview: cmdPreview, icon: cmdIcon, compare: cmdCompare, sixel: cmdSixel, banner: cmdBanner, clock: cmdClock, bonsai: cmdBonsai };
+const COMMANDS = { scene: cmdScene, treat: cmdTreat, palette: cmdPalette, scheme: cmdScheme, contrast: cmdContrast, ascii: cmdAscii, preview: cmdPreview, icon: cmdIcon, compare: cmdCompare, sixel: cmdSixel, banner: cmdBanner, clock: cmdClock, bonsai: cmdBonsai, dash: cmdDash };
 
 function main(argv = []) {
   const { flags, pos } = parseArgs(argv);
