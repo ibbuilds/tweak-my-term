@@ -615,6 +615,14 @@ function startupCommands(sa, profiles = []) {
   return out;
 }
 
+// Some tools (WezTerm) print config errors to stderr and still exit 0. An error line is one that
+// starts with an optional timestamp then ERROR or "Error:", or that says "syntax error".
+const ERROR_LINE = /^[\s\d:.T+\-Z[\]]*(?:ERROR\b|Error:)|syntax error/;
+function errorLine(text) {
+  const l = String(text || '').split(/\r?\n/).find((x) => ERROR_LINE.test(x));
+  return l ? l.trim() : null;
+}
+
 function verify({ exec = sys.exec } = {}) {
   const st = current();
   if (!st || !st.applied || st.status === 'restored') throw new GateError('nothing applied to verify: run `tmt apply` first');
@@ -653,7 +661,10 @@ function verify({ exec = sys.exec } = {}) {
     // Not USERPROFILE: Windows tools (delta) then fail to find their known folders.
     const env = paths.fake() ? { ...process.env, HOME: paths.home(), XDG_CONFIG_HOME: path.join(paths.home(), '.config') } : undefined;
     const r = exec(c.argv[0], c.argv.slice(1), { timeout: 60000, env });
-    return { name: c.name, status: r.status, output: (r.stdout + r.stderr).trim().slice(0, 2000) };
+    const all = `${r.stdout}\n${r.stderr}`;
+    const bad = r.status === 0 ? errorLine(all) : null;
+    // The error line leads the output so the report names it first.
+    return { name: c.name, status: bad ? 1 : r.status, output: (bad ? `${bad}\n${all}` : (r.stdout + r.stderr)).trim().slice(0, 2000) };
   });
   const ok = results.every((r) => r.status === 0);
   st.verify = { at: now(), ok, results };
@@ -783,5 +794,5 @@ function status() {
 
 module.exports = {
   GateError, newRun, current, load, list, runDir, stageFile, stageInstall, stageFont, stageCheck, stageShell, setLook, readLook,
-  plan, approve, apply, verify, measure, restore, status, shellCommand,
+  plan, approve, apply, verify, measure, restore, status, shellCommand, errorLine,
 };

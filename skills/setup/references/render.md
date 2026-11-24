@@ -48,7 +48,9 @@ agree.
 Every staged config should have a check: tools' own (`wezterm --config-file x ls-fonts`,
 `kitty +runpy`, `starship config`? → see recipes), syntax (`bash -n`, `zsh -n`,
 `fish --no-execute`, PowerShell parser: automatic), JSON parse (automatic).
-`tmt stage check -- <cmd>` adds one.
+`tmt stage check -- <cmd>` adds one. A check fails on a nonzero exit or on an error line in
+its output (`ERROR ...`, `Error: ...`, `syntax error`), because WezTerm reports a broken Lua
+config on stderr and still exits 0; `tmt verify` shows the first error line.
 
 ## Layout: from `layout.arrangement` to startup configs
 

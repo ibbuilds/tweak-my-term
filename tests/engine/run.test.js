@@ -622,3 +622,42 @@ test('a staged Nerd Font release is not "already installed" when only the plain 
     assert.strictEqual(run.plan().fonts[0].present, true);
   } finally { if (prevOs === undefined) delete process.env.TMT_OS; else process.env.TMT_OS = prevOs; }
 });
+
+function applyWithCheck(argv) {
+  freshHome();
+  run.newRun();
+  run.stageFile('write', '~/x.txt', src('x', 'x'));
+  run.stageCheck(argv);
+  run.approve(run.plan().hash);
+  run.apply();
+}
+const stagedResult = (v) => v.checks[v.checks.length - 1];
+
+test('a staged check fails when it exits 0 but stderr has an ERROR line (WezTerm syntax errors)', () => {
+  applyWithCheck([process.execPath, '-e', '0']);
+  const err = '10:23:45.123  ERROR  wezterm_gui > Failed to load config: syntax error near line 4';
+  const v = run.verify({ exec: () => ({ status: 0, stdout: 'JetBrains Mono\n', stderr: `INFO startup\n${err}\n` }) });
+  assert.strictEqual(v.ok, false);
+  const r = stagedResult(v);
+  assert.notStrictEqual(r.status, 0);
+  assert.ok(r.output.startsWith(err), r.output);
+});
+
+test('a staged check fails on a bare "syntax error" or "Error:" line even with exit 0', () => {
+  applyWithCheck([process.execPath, '-e', '0']);
+  for (const text of ['lua: x.lua:3: syntax error near <eof>', 'Error: runtime error: bad config', '2026-11-24T10:00:00Z ERROR something', 'ERROR  wezterm blah']) {
+    const v = run.verify({ exec: () => ({ status: 0, stdout: text, stderr: '' }) });
+    assert.strictEqual(v.ok, false, text);
+  }
+});
+
+test('a staged check still passes when output only mentions errors in passing', () => {
+  applyWithCheck([process.execPath, '-e', '0']);
+  const v = run.verify({ exec: () => ({ status: 0, stdout: 'no errors found\nerror_count = 0\nWARN deprecated key\n', stderr: '' }) });
+  assert.strictEqual(v.ok, true);
+});
+
+test('run.errorLine finds the first error line and ignores clean output', () => {
+  assert.strictEqual(run.errorLine('a\n12:00:00.1 ERROR x\nERROR y'), '12:00:00.1 ERROR x');
+  assert.strictEqual(run.errorLine('all good\nWARN nothing'), null);
+});
