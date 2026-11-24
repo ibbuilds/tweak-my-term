@@ -570,3 +570,38 @@ test('apply reports each install, its catalog tool, and whether that tool is now
     assert.strictEqual(r.installed[0].onPath, Boolean(require('../../engine/sys').resolveCmd('cava')));
   } finally { if (prevOs === undefined) delete process.env.TMT_OS; else process.env.TMT_OS = prevOs; }
 });
+
+test('plan refuses a look whose font is neither installed nor staged, and names the fix', () => {
+  const h = freshHome();
+  const prevOs = process.env.TMT_OS;
+  process.env.TMT_OS = 'windows';
+  try {
+    const st = run.newRun();
+    const dir = run.runDir(st.id);
+    fs.writeFileSync(path.join(dir, 'look.json'), JSON.stringify({ name: 'v', font: { family: 'JetBrainsMono Nerd Font' } }));
+    run.stageFile('write', '~/x.txt', src('x', 'x'));
+    assert.throws(() => run.plan(), /JetBrainsMono Nerd Font.*not installed.*tmt stage font JetBrainsMono/s);
+    run.stageFont('JetBrainsMono');
+    assert.ok(run.plan().hash, 'staged covers it');
+  } finally { if (prevOs === undefined) delete process.env.TMT_OS; else process.env.TMT_OS = prevOs; }
+});
+
+test('plan accepts an installed font family, and refuses a WT face that is missing', () => {
+  const h = freshHome();
+  const prevOs = process.env.TMT_OS;
+  process.env.TMT_OS = 'windows';
+  try {
+    const fdir = path.join(h, 'AppData', 'Local', 'Microsoft', 'Windows', 'Fonts');
+    fs.mkdirSync(fdir, { recursive: true });
+    fs.writeFileSync(path.join(fdir, 'JetBrainsMono[wght].ttf'), 'x');
+    const st = run.newRun();
+    const dir = run.runDir(st.id);
+    fs.writeFileSync(path.join(dir, 'look.json'), JSON.stringify({ name: 'v', font: { family: 'JetBrainsMono Nerd Font' } }));
+    run.stageFile('write', '~/x.txt', src('x', 'x'));
+    assert.throws(() => run.plan(), /not installed/, 'plain JetBrains Mono is not the Nerd Font');
+    fs.writeFileSync(path.join(fdir, 'JetBrainsMonoNerdFont-Regular.ttf'), 'x');
+    assert.ok(run.plan().hash);
+    run.stageFile('merge-json', '{wt-settings}', src('wt.json', JSON.stringify({ profiles: { defaults: { font: { face: 'Iosevka Term, Symbols Nerd Font Mono' } } } })));
+    assert.throws(() => run.plan(), /Iosevka Term/);
+  } finally { if (prevOs === undefined) delete process.env.TMT_OS; else process.env.TMT_OS = prevOs; }
+});

@@ -210,6 +210,8 @@ function plan({ os: osName } = {}) {
     const d = isBinary(before) || isBinary(after) ? (change === 'unchanged' ? '' : '(binary file)\n') : diff(text.decode(before).text, text.decode(after).text);
     return { kind: f.kind, target: f.target, abs, display: paths.pretty(abs), beforeHash: before ? sha(before) : null, afterHash: sha(after), proposed, change, diff: d };
   });
+  const noFont = fontsMissing(dir, st);
+  if (noFont.length) throw new GateError(noFont.map((m) => `The look uses the font "${m.family}" (${m.where}), which is not installed and not staged, so the terminal would fall back to another font and break text and icons. Stage it: tmt stage font ${m.release}`).join('\n'));
   const fontsNeeded = st.fonts.map((name) => ({ name, present: fonts.installed(name, st.os).length > 0 }));
   const installs = st.installs.map((i) => ({ ...i, command: installers.display(i.manager, i.id), sudo: installers.needsSudo(i.manager) }));
   const hash = sha(JSON.stringify({ files: files.map((f) => [f.kind, f.abs, f.beforeHash, f.afterHash]), installs: st.installs, fonts: st.fonts, checks: st.checks }));
@@ -258,6 +260,27 @@ function askedAnswers(dir) {
  * Catalog tools that detect.json shows missing and no staged install provides: those look.json
  * uses, and those the user accepted in Asked that have an install on this OS.
  */
+/**
+ * Fonts the result needs that will not be there: look.font.family and every Windows Terminal
+ * "face" in staged JSON, each neither installed nor provided by a staged Nerd Font.
+ */
+function fontsMissing(dir, st) {
+  const want = [];
+  const look = readJson(dir, 'look.json');
+  if (look && look.font && look.font.family) want.push({ family: look.font.family, where: 'look.json font.family' });
+  const faces = (o, out) => { if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) { if (k === 'face' && typeof v === 'string') out.push(v); else faces(v, out); } return out; };
+  for (const f of st.files) {
+    if (f.kind !== 'merge-json' && !/\.jsonc?$/i.test(f.target)) continue;
+    let j; try { j = jsonc.parse(fs.readFileSync(path.join(dir, f.source), 'utf8')); } catch { continue; }
+    for (const face of faces(j, [])) want.push({ family: face, where: `"face" in ${f.target}` });
+  }
+  const seen = new Set();
+  return want.map((w) => ({ ...w, family: String(w.family).split(',')[0].trim().replace(/^['"]|['"]$/g, '') }))
+    .filter((w) => w.family && !seen.has(w.family) && seen.add(w.family))
+    .filter((w) => !fonts.familyInstalled(w.family, st.os) && !fonts.stagedProvides(st.fonts, w.family))
+    .map((w) => ({ ...w, release: w.family.replace(/\s+(Nerd ?Font( Mono| Propo)?|NF[MP]?)$/i, '').replace(/\s+/g, '') }));
+}
+
 function toolsMissing(dir, st) {
   const look = readJson(dir, 'look.json'), d = readJson(dir, 'detect.json');
   if (!look || !d) return null;

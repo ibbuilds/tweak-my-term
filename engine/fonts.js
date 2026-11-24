@@ -80,4 +80,61 @@ function uninstall({ files = [], registry = [] }, { exec = sys.exec } = {}) {
   for (const v of registry) exec('reg', ['delete', REG, '/v', v, '/f']);
 }
 
-module.exports = { install, uninstall, installed, fontDir, URL };
+const compact = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+
+// Family names (name IDs 1 and 16) from a TTF/OTF name table, reading only the bytes needed.
+function familyNames(file) {
+  let fd;
+  try {
+    fd = fs.openSync(file, 'r');
+    const rd = (pos, len) => { const b = Buffer.alloc(len); fs.readSync(fd, b, 0, len, pos); return b; };
+    const head = rd(0, 12);
+    const n = head.readUInt16BE(4);
+    if (n > 100) return [];
+    const dir = rd(12, n * 16);
+    let off = -1, len = 0;
+    for (let i = 0; i < n; i++) if (dir.toString('latin1', i * 16, i * 16 + 4) === 'name') { off = dir.readUInt32BE(i * 16 + 8); len = dir.readUInt32BE(i * 16 + 12); }
+    if (off < 0 || len > 1 << 20) return [];
+    const t = rd(off, len);
+    const count = t.readUInt16BE(2), strOff = t.readUInt16BE(4), out = new Set();
+    for (let i = 0; i < count; i++) {
+      const r = 6 + i * 12;
+      const platform = t.readUInt16BE(r), id = t.readUInt16BE(r + 6), l = t.readUInt16BE(r + 8), o = t.readUInt16BE(r + 10);
+      if (id !== 1 && id !== 16) continue;
+      const s = t.subarray(strOff + o, strOff + o + l);
+      out.add(platform === 3 || platform === 0 ? Buffer.from(s).swap16().toString('utf16le') : s.toString('latin1'));
+    }
+    return [...out];
+  } catch { return []; } finally { if (fd !== undefined) fs.closeSync(fd); }
+}
+
+let familyCache = null;
+/** True when a font of this family is installed: by file name first, then by the fonts' own family names. */
+function familyInstalled(family, osName = paths.platform()) {
+  const want = compact(family);
+  if (!want) return true;
+  if (installed(family, osName).length) return true;
+  if (paths.fake()) return false;
+  if (!familyCache) {
+    familyCache = new Set();
+    const files = installed('', osName);
+    for (const f of files) for (const name of familyNames(f)) familyCache.add(compact(name));
+  }
+  return familyCache.has(want);
+}
+
+/** A staged Nerd Fonts release ("JetBrainsMono") provides "JetBrainsMono Nerd Font", "... Mono" and "... Propo". */
+// The release name and the family stem can differ (CascadiaCode -> "CaskaydiaCove NF"), so the catalog's family counts too.
+function stagedProvides(staged, family) {
+  if (!/nerd ?font|\bnf\b/i.test(family)) return false;
+  let list = [];
+  try { list = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'catalog', 'fonts', 'nerd-fonts', 'fonts.json'), 'utf8')); } catch { /* catalog optional */ }
+  const stem = (s) => compact(String(s).replace(/\s+(nerd ?font( mono| propo)?|nf[mp]?)$/i, ''));
+  const want = stem(family);
+  return staged.some((n) => {
+    const row = list.find((r) => r.name === n);
+    return want === stem(n) || (row && want === stem(row.family));
+  });
+}
+
+module.exports = { install, uninstall, installed, familyInstalled, stagedProvides, familyNames, fontDir, URL };
