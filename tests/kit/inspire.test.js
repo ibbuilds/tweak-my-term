@@ -298,7 +298,7 @@ test('parseArgs: query words, valued flags, --save takes two values', () => {
   const a = I.parseArgs(['cozy', 'gruvbox', '--os', 'linux', '--limit=3', '--json', '--save', '2', 'out', 'dir']);
   assert.deepStrictEqual(a.query, ['cozy', 'gruvbox', 'dir']);
   assert.deepStrictEqual(a.flags, { os: 'linux', limit: '3', json: true, save: { n: 2, dir: 'out' } });
-  assert.throws(() => I.parseArgs(['--save', 'x']), /--save needs a result number \(or all\) and a folder/);
+  assert.throws(() => I.parseArgs(['--save', 'x']), /--save needs a result number \(1,3,4 for several, or all\) and a folder/);
   assert.throws(() => I.parseArgs(['--os']), /--os needs a value/);
   assert.throws(() => I.parseArgs(['--bogus']), /Unknown flag --bogus/);
 });
@@ -385,6 +385,22 @@ test('saveAll: downloads every result screenshot for a visual review, and report
   assert.deepStrictEqual(r.failed.map((f) => f.id), ['nolink']);
   assert.deepStrictEqual(I.parseArgs(['--save', 'all', 'out']).flags.save, { n: 'all', dir: 'out' });
   assert.deepStrictEqual(I.parseArgs(['--sort', 'random', '--seed', '4']).flags, { sort: 'random', seed: '4' });
+});
+
+test('--save takes a list: parsed to numbers, and saveSelected saves each picked result in one go', async () => {
+  assert.deepStrictEqual(I.parseArgs(['--save', '1,3,4', 'refs']).flags.save, { n: [1, 3, 4], dir: 'refs' });
+  assert.deepStrictEqual(I.parseArgs(['--save=2,2', 'refs']).flags.save, { n: [2], dir: 'refs' }, 'duplicates collapse');
+  assert.deepStrictEqual(I.parseArgs(['--save', '2', 'refs']).flags.save, { n: 2, dir: 'refs' }, 'a single number still works');
+  assert.throws(() => I.parseArgs(['--save', '1,,3', 'refs']), /--save needs a result number/);
+  assert.throws(() => I.parseArgs(['--save', '0,1', 'refs']), /--save numbers start at 1/);
+  const dir = path.join(tmp(), 'refs');
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
+  const fetchImpl = async () => fakeRes(200, png, { 'content-type': 'image/png' });
+  const list = [byId.fx0001, byId.fx0002, byId.fx0003];
+  const r = await I.saveSelected(list, [3, 1], dir, { fetchImpl });
+  assert.deepStrictEqual(r.saved.map((s) => [s.n, path.basename(s.file)]), [[3, 'rice-fx0003.png'], [1, 'rice-fx0001.png']]);
+  assert.deepStrictEqual(r.failed, []);
+  await assert.rejects(I.saveSelected(list, [1, 9], dir, { fetchImpl }), /--save 9: there are only 3 results\./);
 });
 
 // ---- layout -----------------------------------------------------------------------------------

@@ -743,13 +743,24 @@ async function saveAll(list, dir, opts = {}) {
   return { saved, failed };
 }
 
+// Downloads the picked results (1-based numbers into `list`) in one go; each saved entry carries its number.
+async function saveSelected(list, ns, dir, opts = {}) {
+  for (const n of ns) if (!list[n - 1]) throw new Error(`--save ${n}: there are only ${list.length} results.`);
+  const saved = [], failed = [];
+  for (const n of ns) {
+    const e = list[n - 1];
+    try { saved.push({ n, id: e.id, ...(await saveImage(e, dir, opts)) }); } catch (err) { failed.push({ n, id: e.id, error: err.message }); }
+  }
+  return { saved, failed };
+}
+
 // ---- CLI --------------------------------------------------------------------------------------
 
 const USAGE = `Usage: tmt inspire <query...> [--os linux|macos|windows] [--terminal x] [--shell x] [--layout ${LAYOUT_NAMES.join('|')}] [--limit n] [--min-score n]
                    [--has clock,monitor,...] [--complexity 1-5|n+|n-m|high|low]
-                   [--sort relevance|new|random] [--seed n] [--json] [--refresh] [--facets] [--save <n|all> <dir> [--crop]] [--no-parts]
+                   [--sort relevance|new|random] [--seed n] [--json] [--refresh] [--facets] [--save <n|n,n,...|all> <dir> [--crop]] [--no-parts]
 Results vary by design: no repeated colorscheme, window manager or author while other matches exist.
---sort random --seed n draws a different set each time; --save all <dir> downloads every screenshot to review;
+--sort random --seed n draws a different set each time; --save all <dir> downloads every screenshot to review, --save 1,3,4 <dir> just those;
 --crop also cuts out each terminal window seen in it (rice-<id>-t1.png...). Words like complex, busy, dashboard,
 minimal, clean, and clock, monitor, visualizer, fetch match what the screenshots were seen to show.
 Search r/unixporn rices by mood, colorscheme, tool or WM. Example: tmt inspire cozy gruvbox --terminal kitty`;
@@ -770,8 +781,10 @@ function parseArgs(argv) {
     if (name === 'save') {
       const n = inline !== null ? inline : list[++i];
       const dir = list[++i];
-      if (n === undefined || dir === undefined || !/^(\d+|all)$/.test(n)) throw new Error('--save needs a result number (or all) and a folder: --save <n|all> <dir>');
-      a.flags.save = { n: n === 'all' ? 'all' : Number(n), dir };
+      if (n === undefined || dir === undefined || !/^(\d+(,\d+)*|all)$/.test(n)) throw new Error('--save needs a result number (1,3,4 for several, or all) and a folder: --save <n|n,n|all> <dir>');
+      const nums = n === 'all' ? null : [...new Set(n.split(',').map(Number))];
+      if (nums && nums.includes(0)) throw new Error('--save numbers start at 1.');
+      a.flags.save = { n: n === 'all' ? 'all' : /,/.test(n) ? nums : nums[0], dir };
       continue;
     }
     if (valued.has(name)) {
@@ -890,6 +903,8 @@ async function main(argv = []) {
   let saved = null;
   if (flags.save && flags.save.n === 'all') {
     saved = await saveAll(r.results, flags.save.dir);
+  } else if (flags.save && Array.isArray(flags.save.n)) {
+    saved = await saveSelected(r.results, flags.save.n, flags.save.dir);
   } else if (flags.save) {
     const pick = r.results[flags.save.n - 1];
     if (!pick) throw new Error(`--save ${flags.save.n}: there are only ${r.results.length} results.`);
@@ -898,7 +913,7 @@ async function main(argv = []) {
 
   let crops = null;
   if (flags.crop) {
-    if (!flags.save) throw new Error('--crop needs --save <n|all> <dir>.');
+    if (!flags.save) throw new Error('--crop needs --save <n|n,n|all> <dir>.');
     crops = [];
     for (const sv of saved.saved ? saved.saved : [saved]) {
       const e = r.results.find((x) => x.id === sv.id);
@@ -920,5 +935,5 @@ async function main(argv = []) {
 
 module.exports = {
   DATA_URL, ATTRIBUTION, TERMINALS, SHELLS, MOODS,
-  load, normalize, normalizeTools, withSeen, loadSeen, withStudy, loadStudy, cropTerminals, formatResults, withParts, toolsOf, CONTENTS, rank, search, searchDetailed, facets, facetsOf, saveImage, saveAll, parseQuery, parseArgs, main,
+  load, normalize, normalizeTools, withSeen, loadSeen, withStudy, loadStudy, cropTerminals, formatResults, withParts, toolsOf, CONTENTS, rank, search, searchDetailed, facets, facetsOf, saveImage, saveAll, saveSelected, parseQuery, parseArgs, main,
 };

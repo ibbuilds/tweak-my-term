@@ -94,7 +94,7 @@ shell, tabs), which tools (fetch, multiplexer, file manager, monitors), the prom
 window chrome and icons. Look at each terminal element in the screenshots and take the
 ones that fit the user's needs. Write them into `brief.md` as a `References:` section, one
 line each: `- <link> take: <what you use from it>`. Save each one's screenshot into the run
-(`tmt inspire ... --save <n> <run>/refs`) and Read it: judge the image, not the search text.
+(`tmt inspire ... --save 1,3,4 <run>/refs (several in one search)`) and Read it: judge the image, not the search text.
 `tmt plan` blocks until there are 3+ links and 3+ images in `refs/`;
 an element's `why` can cite them ("ref 2: clock pane").
 

@@ -88,7 +88,7 @@ tmt new | status | runs | detect | capture | audit
 tmt stage write|block|merge-json <target> <file> | install <mgr> <id> | install auto <tool> | font <name>
 tmt plan | approve <hash> | apply [--allow-installs] | verify | measure [--before] | restore [run]
 tmt art scene|treat|palette|scheme|contrast|ascii|preview ...
-tmt inspire <words> [--os x] [--terminal x] [--layout kind] [--has clock,monitor] [--complexity 4+] [--limit n] [--save n dir [--crop]]
+tmt inspire <words> [--os x] [--terminal x] [--layout kind] [--has clock,monitor] [--complexity 4+] [--limit n] [--save n[,n] dir [--crop]]
 tmt shot | catalog list|show|cap|paths | look check <file>
 ```
 
