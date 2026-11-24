@@ -465,6 +465,25 @@ user asked. Order of work:
    request, not by steps run.
 7. **Prove it.** A full vaporwave build on the real machine, judged by its screenshot.
 
+Added the same day, after the first trial looked better but still bare (one window, a
+prompt, a picture):
+
+8. **Study the references at scale.** The dataset behind dotfiles.lol (4,000+ rices) was only
+   ever tagged for layout (146 entries). A design study (`tools/design-study-brief.md`) looks
+   at the top 360 screenshots element by element: window, tabs, bars, background, font,
+   palette, prompt, ASCII/pixel art, data panes (fetch, monitors, clock, visualizer, weather,
+   calendar, git, music), layout, icons, extras, why it works and how to build it. Output:
+   `catalog/inspiration/design-study.json` (facts, searchable) and a playbook
+   (`skills/setup/references/playbook.md`) of what great looks like per element.
+9. **A terminal is every element.** The build covers tab row, title bar, icons, font,
+   background, art, data panes and layout, not just colors and a prompt; the playbook says
+   what each element needs to look finished.
+10. **Iterate in a loop.** The skill's core is a loop: build, apply (a trial profile first),
+   screenshot, compare with the primary reference, list what falls short, fix, repeat until
+   the screenshot holds up next to the reference.
+11. **Prove it on varied requests** (vaporwave, an anime theme, a calm minimal one) on the real
+   machine, each iterated until it holds up.
+
 ## 6. Risks
 
 - **Plugin mechanics on Windows** (M0). Fallback: call `node` with the full path.

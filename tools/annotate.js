@@ -63,7 +63,7 @@ async function shrink(file) {
 async function prepare(flags) {
   const top = Number(flags.top || 100), size = Number(flags.batch || 20), offset = Number(flags.offset || 0);
   const out = path.resolve(flags.out || 'annotate-work');
-  const done = new Set(readAll().entries.map((e) => e.id));
+  const done = flags.all ? new Set() : new Set(readAll().entries.map((e) => e.id));
   const { entries } = await inspire.load({});
   const pool = entries.filter((e) => e.image && e.id && !done.has(e.id)).sort((a, b) => b.score - a.score).slice(offset, offset + top);
   let n = 0;
