@@ -25,7 +25,7 @@ const write = (name, text) => { fs.writeFileSync(path.join(tmp, name), text); re
 
 test('help lists every subcommand; unknown commands and options are rejected clearly', () => {
   const h = ok('help').stdout;
-  for (const c of ['scene', 'treat', 'palette', 'scheme', 'contrast', 'ascii', 'preview']) assert.ok(h.includes(`tmt art ${c}`), c);
+  for (const c of ['scene', 'treat', 'palette', 'scheme', 'contrast', 'ascii', 'preview', 'mask', 'score']) assert.ok(h.includes(`tmt art ${c}`), c);
   assert.strictEqual(ok().stdout, h, 'no subcommand prints help');
   const bad = art('frobnicate');
   assert.notStrictEqual(bad.status, 0);

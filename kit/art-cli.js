@@ -1,5 +1,5 @@
 'use strict';
-// `tmt art ...`: scene, treat, palette, scheme, contrast, ascii, preview, icon, compare, sixel, banner, clock, bonsai, dash. main(argv) gets the raw args after `art`.
+// `tmt art ...`: scene, treat, palette, scheme, contrast, ascii, preview, icon, compare, sixel, banner, clock, bonsai, dash, mask, score. main(argv) gets the raw args after `art`.
 // Errors are thrown as Error with a readable message; the caller prints them.
 const fs = require('fs');
 const path = require('path');
@@ -12,6 +12,8 @@ const ascii = require('./ascii');
 const preview = require('./preview');
 const palette = require('./palette');
 const contrast = require('./contrast');
+const maskKit = require('./mask');
+const scoreKit = require('./score');
 const { ANSI_NAMES, BRIGHT_NAMES } = palette;
 
 const HELP = `tmt art: build the visual anchor, the background and the palette
@@ -39,6 +41,19 @@ const HELP = `tmt art: build the visual anchor, the background and the palette
       a tab, profile or app icon from the palette (.ico holds 16-256 px for Windows shortcuts)
   tmt art preview <look.json> [--out preview.html] [--swatch swatch.png] [--png preview.png]
       mock terminal page with the real palette, font, background and prompt, for approval; --png renders it with a local Chromium-family browser
+  tmt art mask <image> --rects rects.json --out masked.png [--width 1600] [--rects-out masked.rects.json]
+      keep only the terminal-window rectangles ([{x,y,w,h}] in image pixels) and paint everything else flat #808080, so a
+      reference and a result are compared without wallpaper, bars or launchers; --width rescales first (rects follow) so both
+      images share one scale; --rects-out writes the rects in the masked image's pixels
+  tmt art score <ref-masked.png> <shot-masked.png> [--ref-rects a.json --shot-rects b.json] [--json]
+      deterministic similarity of two masked images; pass both rect files (or neither):
+        layout IoU      windows paired by best overlap in each image's normalized frame; mean IoU over the larger window
+                        count, so a missing or extra window costs (1 = same boxes; pass floor 0.70)
+        palette dE      per window, the 5 dominant colors (k-means in Lab) compared as CIEDE2000, share-weighted and
+                        symmetric, median over windows (0 = same colors; pass floor 12, above ~20 is a different palette)
+        background dE   CIEDE2000 between the windows' median colors, median over windows
+        ssim            structure on 128x128 grayscale per window, mean over windows (1 = same; informational)
+      without rects the whole image is one window (grey mask pixels ignored) and layout is not computed
 
   tmt art compare <target.png> <shot.png> [--out side.png] [--height 900]
       the reference terminal and a screenshot of the real result side by side, to judge the result against its target
@@ -78,6 +93,8 @@ const ALLOWED = {
   clock: ['stops', 'date-color', 'bg'],
   bonsai: ['trunk', 'leaves', 'pot', 'seed', 'message'],
   dash: ['config'],
+  mask: ['rects', 'out', 'width', 'rects-out'],
+  score: ['ref-rects', 'shot-rects'],
 };
 const BOOLEAN = new Set(['json', 'invert', 'help', 'mono']);
 
@@ -495,7 +512,49 @@ function cmdPreview(pos, flags, json) {
   return emit(json, data, `Wrote ${out} (${data.bytes} bytes)${data.swatch ? `\nWrote ${flags.swatch}` : ''}${shotNote}\nOpen it in a browser and approve the look before anything is applied.`);
 }
 
-const COMMANDS = { scene: cmdScene, treat: cmdTreat, palette: cmdPalette, scheme: cmdScheme, contrast: cmdContrast, ascii: cmdAscii, preview: cmdPreview, icon: cmdIcon, compare: cmdCompare, sixel: cmdSixel, banner: cmdBanner, clock: cmdClock, bonsai: cmdBonsai, dash: cmdDash };
+function writeJson(file, data) {
+  fs.mkdirSync(path.dirname(path.resolve(file)), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
+}
+
+function cmdMask(pos, flags, json) {
+  need(pos, 1, 'tmt art mask <image> --rects rects.json --out masked.png [--width 1600] [--rects-out file.json]');
+  if (flags.rects === undefined) throw new Error('--rects rects.json is required (a JSON array of {x, y, w, h} in image pixels)');
+  if (flags.out === undefined) throw new Error('--out masked.png is required');
+  const rects = maskKit.parseRects(readJson(str(flags, 'rects'), 'rects file'));
+  const img = image.load(pos[0]);
+  const r = maskKit.mask(img, rects, { width: num(flags, 'width', 8, 16384) });
+  image.save(r.image, str(flags, 'out'));
+  const data = { file: path.resolve(str(flags, 'out')), width: r.image.width, height: r.image.height, rects: r.rects };
+  if (flags['rects-out'] !== undefined) { writeJson(str(flags, 'rects-out'), r.rects); data.rectsFile = path.resolve(str(flags, 'rects-out')); }
+  return emit(json, data, `Masked ${r.rects.length} window${r.rects.length === 1 ? '' : 's'} of ${img.width}x${img.height} -> ${flags.out} (${r.image.width}x${r.image.height})${data.rectsFile ? `\nWrote scaled rects ${flags['rects-out']}` : ''}`);
+}
+
+function scoreText(m) {
+  const f = (v, d = 3) => (v === null ? 'n/a' : v.toFixed(d));
+  const lines = [];
+  if (m.layout) lines.push(`layout IoU     ${f(m.metrics.iou)}   windows ${m.layout.refCount} vs ${m.layout.shotCount}${m.layout.countMatch ? '' : ' (COUNT DIFFERS)'}  floor >= ${scoreKit.FLOORS.iou}  ${m.floors.iou ? 'ok' : 'LOW'}`);
+  else lines.push('layout IoU     n/a (no rects given)');
+  lines.push(`palette dE     ${f(m.metrics.dE, 1)}   median over windows, floor <= ${scoreKit.FLOORS.dE}  ${m.floors.paletteDE ? 'ok' : 'HIGH'}`);
+  lines.push(`background dE  ${f(m.metrics.bgdE, 1)}`);
+  lines.push(`ssim           ${f(m.metrics.ssim)}   (informational)`);
+  if (m.floors.ok !== null) lines.push(`metric floors ${m.floors.ok ? 'met' : 'NOT met'}`);
+  return lines.join('\n');
+}
+
+function cmdScore(pos, flags, json) {
+  need(pos, 2, 'tmt art score <ref-masked.png> <shot-masked.png> [--ref-rects a.json --shot-rects b.json]');
+  if ((flags['ref-rects'] === undefined) !== (flags['shot-rects'] === undefined)) throw new Error('--ref-rects and --shot-rects go together: give both (layout and per-window metrics) or neither');
+  const opts = {};
+  if (flags['ref-rects'] !== undefined) {
+    opts.refRects = maskKit.parseRects(readJson(str(flags, 'ref-rects'), 'reference rects file'));
+    opts.shotRects = maskKit.parseRects(readJson(str(flags, 'shot-rects'), 'result rects file'));
+  }
+  const m = scoreKit.score(image.load(pos[0]), image.load(pos[1]), opts);
+  return emit(json, m, scoreText(m));
+}
+
+const COMMANDS = { mask: cmdMask, score: cmdScore, scene: cmdScene, treat: cmdTreat, palette: cmdPalette, scheme: cmdScheme, contrast: cmdContrast, ascii: cmdAscii, preview: cmdPreview, icon: cmdIcon, compare: cmdCompare, sixel: cmdSixel, banner: cmdBanner, clock: cmdClock, bonsai: cmdBonsai, dash: cmdDash };
 
 function main(argv = []) {
   const { flags, pos } = parseArgs(argv);

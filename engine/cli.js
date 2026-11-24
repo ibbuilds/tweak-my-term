@@ -43,7 +43,7 @@ Gate
   tmt restore [run-id]                     byte-for-byte undo
 
 Design kit
-  tmt art <command> ...                    palette, scheme, contrast, treat, scene, ascii, preview, swatch (tmt art help)
+  tmt art <command> ...                    palette, scheme, contrast, treat, scene, ascii, preview, mask, score, swatch (tmt art help)
   tmt inspire <query...> [--layout kind] [--has clock,...] [--complexity 4+] [--limit N] [--save n|n,n|all dir [--crop]]
                                            search 4,000+ r/unixporn rices; varied results, screenshots to review
   tmt parts port <scheme> <app> [--flavor f] [--get]   the scheme's official file for that app
