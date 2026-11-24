@@ -52,10 +52,10 @@ test('the pot sits on the bottom rows, centered', () => {
   for (const [cols, rows] of [[60, 20], [61, 20], [120, 40]]) {
     const lines = visible(run(write(OPTS), { COLUMNS: String(cols), LINES: String(rows) }).stdout);
     assert.strictEqual(lines.length, rows, 'pot ends on the last row');
-    const rim = lines[rows - 2], body = lines[rows - 1];
-    assert.ok(rim.includes('╭') && rim.includes('╮'), `rim on row ${rows - 1}: "${rim}"`);
-    assert.ok(body.includes('╰') && body.includes('╯') && body.includes('_'), `body on the last row: "${body}"`);
-    const center = (rim.indexOf('╭') + rim.indexOf('╮')) / 2;
+    const rim = lines[rows - 4], feet = lines[rows - 1];
+    assert.ok(rim.includes('./~~~\\.'), `soil rim 4 rows from the bottom: "${rim}"`);
+    assert.ok(feet.includes('(_)'), `feet on the last row: "${feet}"`);
+    const center = (rim.indexOf(':') + rim.lastIndexOf(':')) / 2;
     assert.ok(Math.abs(center - (cols - 1) / 2) <= 1, `pot centered: ${center} vs ${(cols - 1) / 2}`);
   }
 });
@@ -68,7 +68,7 @@ test('a message goes under the pot in dim grey, and control characters are dropp
   assert.ok(lines[19].includes('keep growing'), 'message on the last row');
   assert.ok(!r.stdout.includes('\x1b[2J'));
   assert.ok(r.stdout.includes('\x1b[38;2;110;110;110m'), 'dim grey');
-  assert.ok(lines[17].includes('╭') && lines[18].includes('╰'), 'pot sits just above the message');
+  assert.ok(lines[15].includes('~~~') && lines[18].includes('(_)'), 'pot sits just above the message');
   const c = (lines[19].indexOf('k') + lines[19].lastIndexOf('J')) / 2;
   assert.ok(Math.abs(c - 29.5) <= 1.5, `message centered: ${c}`);
 });
@@ -136,7 +136,7 @@ test('cli: defaults work, unknown options and bad values are rejected', () => {
   const cli = (...args) => spawnSync(process.execPath, [CLI, 'art', 'bonsai', ...args], { cwd: dir, encoding: 'utf8', env: { ...process.env, TMT_HOME: dir } });
   const ok = cli('b.js');
   assert.strictEqual(ok.status, 0, ok.stderr);
-  assert.ok(run(path.join(dir, 'b.js'), { COLUMNS: '60', LINES: '20' }).stdout.includes('╭'));
+  assert.ok(run(path.join(dir, 'b.js'), { COLUMNS: '60', LINES: '20' }).stdout.includes('~~~'));
   assert.notStrictEqual(cli('b.js', '--bogus', '1').status, 0);
   assert.notStrictEqual(cli('b.js', '--trunk', 'nope').status, 0);
   assert.notStrictEqual(cli('b.js', '--seed', 'x').status, 0);
