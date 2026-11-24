@@ -25,8 +25,9 @@ const HELP = `tmt art: build the visual anchor, the background and the palette
       make a background; --crop cuts the terminal out of a desktop screenshot first; --align, --focus (point of the
       source, 0..1, kept at the window center) and --offset (contain: where the image sits on the canvas) need --fit; --for-text reads the
       composition and adds the lightest fix (none, a local shade, or an even veil) that keeps the palette's text readable
-  tmt art palette <image> [--mode dark|light] [--accent #hex] [--out look-palette.json]
-      extract colors, build a 16-color scheme, fix contrast (lightness only), print the result
+  tmt art palette <image> [--mode dark|light] [--mono] [--accent #hex] [--out look-palette.json]
+      extract colors, build a 16-color scheme, fix contrast (lightness only), print the result; --mono makes it
+      black and white (grey ramp, near-neutral ANSI); --accent forces the cursor/accent color and the nearest ANSI slot
   tmt art scheme <file> [--format auto|base16|alacritty|iterm|windows-terminal|kitty|ghostty|xresources] [--out file.json]
       import an existing color scheme
   tmt art contrast <look.json> [--image bg.png --opacity 0.9]
@@ -60,7 +61,7 @@ Paths inside look.json are relative to the look file. Add --json for machine-rea
 const ALLOWED = {
   scene: ['preset', 'seed', 'width', 'height', 'palette'],
   treat: ['crop', 'zone', 'strategy', 'fit', 'mode', 'align', 'focus', 'offset', 'dim', 'blur', 'vignette', 'bloom', 'pixelate', 'scanlines', 'ascii', 'tint', 'tint-amount', 'quantize', 'dither', 'for-text', 'opacity'],
-  palette: ['mode', 'accent', 'out'],
+  palette: ['mode', 'accent', 'mono', 'out'],
   scheme: ['format', 'out'],
   contrast: ['image', 'opacity'],
   ascii: ['cols', 'charset', 'color', 'palette', 'out', 'invert'],
@@ -72,7 +73,7 @@ const ALLOWED = {
   clock: ['stops', 'date-color', 'bg'],
   bonsai: ['trunk', 'leaves', 'pot', 'seed', 'message'],
 };
-const BOOLEAN = new Set(['json', 'invert', 'help']);
+const BOOLEAN = new Set(['json', 'invert', 'help', 'mono']);
 
 function parseArgs(argv) {
   const flags = {}, pos = [];
@@ -373,7 +374,8 @@ function cmdTreat(pos, flags, json) {
 }
 
 function cmdPalette(pos, flags, json) {
-  need(pos, 1, 'tmt art palette <image> [--mode dark|light] [--accent #hex] [--out file.json]');
+  need(pos, 1, 'tmt art palette <image> [--mode dark|light] [--mono] [--accent #hex] [--out file.json]');
+  if (flags.mono !== undefined && flags.mono !== true) throw new Error('--mono takes no value (use --mono or leave it out)');
   const mode = str(flags, 'mode') || 'dark';
   if (mode !== 'dark' && mode !== 'light') throw new Error(`--mode must be dark or light, got "${mode}"`);
   let accent = str(flags, 'accent');
@@ -382,7 +384,7 @@ function cmdPalette(pos, flags, json) {
   const img = image.load(pos[0]);
   const swatches = palette.extract(img, 12);
   if (!swatches.length) throw new Error(`${pos[0]} has no opaque pixels to extract colors from`);
-  const fixed = contrast.fix(palette.scheme(swatches, { mode, accent }));
+  const fixed = contrast.fix(palette.scheme(swatches, { mode, accent, mono: flags.mono === true }));
   const pal = { source: `extracted from ${path.basename(pos[0])}`, ...fixed.palette };
   const rows = contrast.report(fixed.palette);
   if (flags.out !== undefined) {

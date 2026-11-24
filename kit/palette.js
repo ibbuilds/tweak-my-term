@@ -93,11 +93,68 @@ function circularMeanHue(list) { // [{h, w}]
 
 const lch = (L, c, h) => C.oklchToHex([L, c, h]);
 
-function scheme(swatches, { mode = 'dark', accent } = {}) {
+// The ANSI slot whose hue is nearest the accent takes the accent itself (readable on `background`).
+// Skipped for a near-neutral accent, which has no hue to match.
+function applyAccentSlot(ansi, accentHex, background, dark) {
+  const [, ac, ah] = C.hexToOklch(accentHex);
+  if (ac < 0.03) return;
+  const name = Object.keys(HUE_TARGET).reduce((a, b) => (hueDiff(ah, HUE_TARGET[b]) < hueDiff(ah, HUE_TARGET[a]) ? b : a));
+  const normal = C.ensureContrast(accentHex, background, 4.7, 'auto');
+  const [nL, nC, nH] = C.hexToOklch(normal);
+  ansi[name] = normal;
+  ansi['bright' + name[0].toUpperCase() + name.slice(1)] = C.ensureContrast(lch(clamp(nL + (dark ? 0.08 : -0.08), 0, 1), nC, nH), background, 4.7, 'auto');
+}
+
+// Greyscale scheme: background and text come from the image's luminance, ANSI colors are the usual hues at
+// very low chroma with spread lightness (still tellable apart), and only `accent` (if any) carries real color.
+function monoScheme(sw, dark, accent) {
+  const pool = sw.filter((s) => s.share >= 0.03);
+  const bgSw = (pool.length ? pool : [sw.slice().sort((a, b) => b.share - a.share)[0]]).reduce((a, b) => ((dark ? b.L < a.L : b.L > a.L) ? b : a));
+  const bgL = dark ? clamp(bgSw.L, 0.13, 0.2) : clamp(bgSw.L, 0.95, 0.98);
+  const grey = (L) => lch(L, 0, 0);
+  const background = grey(bgL);
+  const foreground = C.ensureContrast(grey(dark ? 0.93 : 0.22), background, 8, 'auto');
+  const accentHex = accent ? C.rgbToHex(C.hexToRgb(accent)) : C.ensureContrast(grey(dark ? 0.82 : 0.4), background, 4.5, 'auto');
+
+  // normal-color lightness per hue, spread so neighbours differ in value as well as hue
+  const spread = { red: 0.66, green: 0.74, yellow: 0.82, blue: 0.6, magenta: 0.68, cyan: 0.78 };
+  const ansi = {};
+  for (const name of Object.keys(HUE_TARGET)) {
+    const L = dark ? spread[name] : 1.2 - spread[name] - 0.1; // mirror the ramp on a light background
+    const normal = C.ensureContrast(lch(L, 0.03, HUE_TARGET[name]), background, 4.7, 'auto');
+    ansi[name] = normal;
+    ansi['bright' + name[0].toUpperCase() + name.slice(1)] = C.ensureContrast(lch(clamp(C.hexToOklch(normal)[0] + (dark ? 0.08 : -0.08), 0, 1), 0.035, HUE_TARGET[name]), background, 4.7, 'auto');
+  }
+  if (dark) {
+    ansi.black = C.ensureContrast(grey(bgL + 0.14), background, 1.6, 'auto');
+    ansi.brightBlack = C.ensureContrast(grey(0.5), background, 3.2, 'auto');
+    ansi.white = C.ensureContrast(grey(0.86), background, 4.7, 'auto');
+    ansi.brightWhite = C.ensureContrast(grey(0.97), background, 4.7, 'auto');
+  } else {
+    ansi.black = C.ensureContrast(grey(0.25), background, 1.6, 'auto');
+    ansi.brightBlack = C.ensureContrast(grey(0.42), background, 3.2, 'auto');
+    ansi.white = C.ensureContrast(grey(0.52), background, 4.7, 'auto');
+    ansi.brightWhite = C.ensureContrast(grey(0.46), background, 4.7, 'auto');
+  }
+  if (accent) applyAccentSlot(ansi, accentHex, background, dark);
+
+  let selectionBackground = background;
+  for (let t = accent ? 0.32 : 0.2; t >= 0.04; t -= 0.02) {
+    selectionBackground = C.mix(background, accentHex, t);
+    if (C.contrast(foreground, selectionBackground) >= 4.7) break;
+  }
+  const ordered = {};
+  for (const n of ANSI_NAMES) ordered[n] = ansi[n];
+  for (const n of BRIGHT_NAMES) ordered[n] = ansi[n];
+  return { background, foreground, cursor: accentHex, selectionBackground, accent: accentHex, ansi: ordered };
+}
+
+function scheme(swatches, { mode = 'dark', accent, mono = false } = {}) {
   if (!swatches || !swatches.length) throw new Error('scheme: no swatches');
   if (mode !== 'dark' && mode !== 'light') throw new Error(`scheme: mode must be "dark" or "light", got "${mode}"`);
   const dark = mode === 'dark';
   const sw = swatches.map((s) => ({ ...s }));
+  if (mono) return monoScheme(sw, dark, accent);
 
   const chromatic = sw.filter((s) => s.C >= 0.03);
   const imageHue = circularMeanHue(chromatic.map((s) => ({ h: s.h, w: s.share * s.C }))) ?? 255;
@@ -150,6 +207,7 @@ function scheme(swatches, { mode = 'dark', accent } = {}) {
     ansi[name] = C.ensureContrast(lch(nL, chroma, hue), background, 4.7, 'auto');
     ansi['bright' + name[0].toUpperCase() + name.slice(1)] = C.ensureContrast(lch(bL, Math.min(0.22, chroma * 1.05), hue), background, 4.7, 'auto');
   }
+  if (accent) applyAccentSlot(ansi, accentHex, background, dark);
   // neutrals
   if (dark) {
     ansi.black = C.ensureContrast(lch(bgL + 0.14, bgC, bgH), background, 1.6, 'auto');

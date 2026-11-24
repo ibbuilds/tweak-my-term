@@ -116,7 +116,9 @@ banner `.ans`), `tmt art clock` (a standalone gradient clock script for a pane) 
 
 Read [references/style.md](references/style.md). From the anchor:
 - `tmt art palette anchor.png --mode dark|light` → 16 ANSI + bg/fg/cursor/selection/accent,
-  contrast-fixed. Or import a named scheme with `tmt art scheme <file>`.
+  contrast-fixed. Black-and-white request: add `--mono` (grey ramp, near-neutral ANSI) and
+  `--accent #hex` for the one color (cursor + nearest ANSI slot). Or import a named scheme with
+  `tmt art scheme <file>`.
 - Choose font (Nerd Font for icons), size, line height, padding, opacity/blur,
   cursor, tab/title bar, prompt layout (segments, one or two lines, transient), and
   density. Judge every choice with [references/design.md](references/design.md).

@@ -117,6 +117,54 @@ test('scheme: light mode and accent override', () => {
   assert.throws(() => P.scheme(sw, { mode: 'sepia' }), /mode/);
 });
 
+test('scheme: --accent also takes the ANSI slot whose hue is nearest, keeping it readable', () => {
+  const sw = P.extract(H.blocks(60, 60, [[0, 0, 60, 40, '#14161C'], [0, 40, 60, 20, '#2E6F95']], '#14161C'));
+  const p = P.scheme(sw, { mode: 'dark', accent: '#FF4F2E' });
+  const hue = (hex) => C.hexToOklch(hex)[2];
+  assert.ok(hueDist(hue(p.ansi.red), hue('#FF4F2E')) < 6, `red slot hue ${hue(p.ansi.red)}`);
+  assert.ok(hueDist(hue(p.ansi.brightRed), hue('#FF4F2E')) < 6);
+  assert.ok(C.contrast(p.ansi.red, p.background) >= 4.5);
+  assert.ok(C.hexToOklch(p.ansi.red)[1] > 0.12, 'the accent chroma survives in its slot');
+  assert.strictEqual(p.cursor, '#FF4F2E');
+  const blue = P.scheme(sw, { mode: 'dark', accent: '#3A7BFF' });
+  assert.ok(hueDist(hue(blue.ansi.blue), hue('#3A7BFF')) < 6);
+});
+
+test('scheme mono: greyscale background and text, near-neutral distinct ANSI, one accent', () => {
+  const sw = P.extract(H.blocks(60, 60, [[0, 0, 60, 40, '#1C1C1C'], [0, 40, 30, 20, '#8A8A8A'], [30, 40, 30, 20, '#EEEEEE']], '#1C1C1C'));
+  for (const mode of ['dark', 'light']) {
+    const p = P.scheme(sw, { mode, mono: true });
+    checkShape(p);
+    const dark = mode === 'dark';
+    for (const k of ['background', 'foreground', 'cursor', 'selectionBackground', 'accent']) assert.ok(C.hexToOklch(p[k])[1] < 0.004, `${mode} ${k} ${p[k]} is neutral`);
+    for (const n of ['black', 'white', 'brightBlack', 'brightWhite']) assert.ok(C.hexToOklch(p.ansi[n])[1] < 0.004, n);
+    assert.ok(C.contrast(p.foreground, p.background) >= 7, `${mode} fg/bg`);
+    assert.strictEqual(C.hexToOklch(p.background)[0] < 0.5, dark);
+    const hues = ['red', 'green', 'yellow', 'blue', 'magenta', 'cyan'];
+    for (const n of hues) {
+      const c = C.hexToOklch(p.ansi[n])[1];
+      assert.ok(c > 0.008 && c < 0.05, `${mode} ${n} chroma ${c}`);
+      assert.ok(C.contrast(p.ansi[n], p.background) >= 4.5, `${mode} ${n} contrast`);
+    }
+    for (let i = 0; i < hues.length; i++) for (let k = i + 1; k < hues.length; k++) {
+      assert.ok(C.deltaE(p.ansi[hues[i]], p.ansi[hues[k]]) > 0.03, `${mode} ${hues[i]} vs ${hues[k]} distinguishable`);
+    }
+    assert.ok(K.report(K.fix(p).palette).every((r) => r.ok));
+  }
+});
+
+test('scheme mono + accent: only the accent carries color (cursor, selection tint, nearest ANSI slot)', () => {
+  const sw = P.extract(H.blocks(60, 60, [[0, 0, 60, 40, '#1C1C1C'], [0, 40, 60, 20, '#8A8A8A']], '#1C1C1C'));
+  const p = P.scheme(sw, { mode: 'dark', mono: true, accent: '#FF4F2E' });
+  assert.strictEqual(p.accent, '#FF4F2E');
+  assert.strictEqual(p.cursor, '#FF4F2E');
+  assert.ok(C.hexToOklch(p.selectionBackground)[1] > 0.004, 'selection leans toward the accent');
+  assert.ok(C.contrast(p.foreground, p.selectionBackground) >= 4.5);
+  assert.ok(C.hexToOklch(p.ansi.red)[1] > 0.12, 'red slot carries the accent');
+  assert.ok(C.hexToOklch(p.ansi.green)[1] < 0.05, 'other slots stay near neutral');
+  assert.ok(C.contrast(p.foreground, p.background) >= 7);
+});
+
 // ---- fromScheme ------------------------------------------------------------
 
 const ITERM = (() => {

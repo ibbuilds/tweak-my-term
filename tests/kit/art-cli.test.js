@@ -60,6 +60,21 @@ test('scene: --palette repaints the preset in another palette; errors are readab
   assert.match(art('scene').stderr, /usage: tmt art scene/);
 });
 
+test('palette --mono: greyscale ramp from the image, --accent as the only color', () => {
+  fs.writeFileSync(path.join(tmp, 'grey.png'), png.encode(H.blocks(60, 60, [[0, 0, 60, 40, '#202020'], [0, 40, 30, 20, '#808080'], [30, 40, 30, 20, '#E0E0E0']], '#202020')));
+  const m = j('palette', 'grey.png', '--mono');
+  const grey = (hex) => /^#([0-9A-F]{2})\1\1$/.test(hex);
+  assert.ok([m.palette.background, m.palette.foreground, m.palette.cursor, m.palette.ansi.black, m.palette.ansi.brightWhite].every(grey), JSON.stringify(m.palette));
+  assert.ok(m.report.find((r) => r.pair === 'foreground/background').ratio >= 7);
+  assert.ok(m.report.every((r) => r.ok));
+  const a = j('palette', 'grey.png', '--mono', '--accent', '#FF4F2E');
+  assert.strictEqual(a.palette.cursor, '#FF4F2E');
+  assert.strictEqual(a.palette.accent, '#FF4F2E');
+  assert.ok(a.report.every((r) => r.ok));
+  assert.match(ok('palette', 'grey.png', '--mono', '--mode', 'light').stdout, /pairs pass/);
+  assert.match(art('palette', 'grey.png', '--mono=yes').stderr, /--mono takes no value/);
+});
+
 test('palette: extracts a full 16-color scheme from an image, fixes contrast, writes look-palette.json', () => {
   ok('scene', 'src.png', '--preset', 'synthwave', '--width', '320', '--height', '200');
   const out = j('palette', 'src.png', '--mode', 'dark', '--out', 'pal.json');

@@ -4,7 +4,9 @@
 
 `tmt art palette anchor.png --mode dark` extracts dominant colors and maps them to the
 16 ANSI slots + background, foreground, cursor, selection, accent, then fixes lightness
-so text passes contrast. Check it with `tmt art contrast look.json [--image bg.png]`.
+so text passes contrast. Monochrome ("black and white") looks: `--mono` keeps everything grey
+(ANSI at very low chroma, still tellable apart) and `--accent #hex` adds the single color
+(cursor, selection tint, nearest ANSI slot); without `--mono` it still forces the accent. Check it with `tmt art contrast look.json [--image bg.png]`.
 
 Rules that keep a palette usable:
 - ANSI slots keep their meaning: red = errors/deletions, green = success/additions,
