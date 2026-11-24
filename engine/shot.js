@@ -8,7 +8,7 @@ const path = require('path');
 const paths = require('./paths');
 const sys = require('./sys');
 
-const PS = (out, title, delay) => `
+const PS = (out, title, delay, pid = 0) => `
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.Drawing
 Add-Type @"
@@ -43,7 +43,7 @@ public class TmtWin {
 # Only terminal windows: never capture whatever other app is in front (it may be private).
 $terms = 'WindowsTerminal','alacritty','wezterm-gui','kitty','ghostty','Hyper','Tabby','rio','contour','OpenConsole'
 $title = ${JSON.stringify(title || '')}
-[int[]]$pids = @(Get-Process -ErrorAction SilentlyContinue | Where-Object { $terms -contains $_.ProcessName } | ForEach-Object { $_.Id })
+[int[]]$pids = @(Get-Process -ErrorAction SilentlyContinue | Where-Object { $terms -contains $_.ProcessName${pid ? ` -and $_.Id -eq ${pid}` : ''} } | ForEach-Object { $_.Id })
 $h = [TmtWin]::Top($pids, $title)
 if ($h -eq [IntPtr]::Zero) { throw "no terminal window open$(if ($title) { " with '$title' in its title" }): open the terminal (e.g. wt) and run tmt shot again" }
 if ([TmtWin]::IsIconic($h)) { [void][TmtWin]::ShowWindow($h, 9) }
@@ -61,13 +61,14 @@ $bmp.Save(${JSON.stringify(out)}, [System.Drawing.Imaging.ImageFormat]::Png)
 "$w x $hh"
 `;
 
-function shot({ dir, title = '', delay = 0.5, exec = sys.exec } = {}) {
+function shot({ dir, title = '', delay = 0.5, pid = 0, exec = sys.exec } = {}) {
+  if (pid && !/^\d+$/.test(String(pid))) throw new Error(`--pid takes a process id number, not "${pid}"`);
   fs.mkdirSync(dir, { recursive: true });
   const out = path.join(dir, `shot-${new Date().toISOString().replace(/[-:.]/g, '').slice(0, 15)}.png`);
   const osName = paths.platform();
   let r;
   if (osName === 'windows') {
-    r = exec('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', PS(out, title, delay)], { timeout: 30000 });
+    r = exec('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', PS(out, title, delay, Number(pid) || 0)], { timeout: 30000 });
   } else if (osName === 'macos') {
     r = exec('screencapture', ['-x', '-T', String(Math.max(0, Math.round(delay))), out], { timeout: 30000 });
   } else {

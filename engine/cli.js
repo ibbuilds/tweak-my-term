@@ -47,7 +47,7 @@ Design kit
   tmt parts rice <repo> [--tool t] [--get path...]     a rice's dotfiles by tool, wallpapers, license
   tmt wallpaper search <words...> [--min WxH] [--thumbs dir] | get <url|id> <out.png>
                                            real wallpapers from Wallhaven or any image link on the web
-  tmt shot [--title text] [--delay s]     screenshot the terminal window into the run
+  tmt shot [--title t] [--pid n] [--delay s] screenshot a terminal window into the run
   tmt catalog list | show <id> | cap <capability> | paths
   tmt look check <look.json>
 
@@ -62,7 +62,7 @@ function parseArgs(argv) {
     if (a.startsWith('--')) {
       const [k, v] = a.slice(2).split('=');
       if (v !== undefined) flags[k] = v;
-      else if (argv[i + 1] && !argv[i + 1].startsWith('--') && ['note', 'runs', 'shell', 'title', 'delay', 'limit', 'os', 'out'].includes(k)) flags[k] = argv[++i];
+      else if (argv[i + 1] && !argv[i + 1].startsWith('--') && ['note', 'runs', 'shell', 'title', 'pid', 'delay', 'limit', 'os', 'out'].includes(k)) flags[k] = argv[++i];
       else flags[k] = true;
     } else pos.push(a);
   }
@@ -194,7 +194,7 @@ async function main() {
     case 'shot': {
       const st = run.current();
       const dir = st ? path.join(run.runDir(st.id), 'shots') : path.join(paths.stateRoot(), 'shots');
-      const f = require('./shot').shot({ dir, title: flags.title || '', delay: Number(flags.delay || 0.5) });
+      const f = require('./shot').shot({ dir, title: flags.title || '', delay: Number(flags.delay || 0.5), pid: flags.pid || 0 });
       return out({ file: f }, json, (x) => `Screenshot: ${x.file}`);
     }
     case 'catalog': {
