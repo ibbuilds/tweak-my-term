@@ -286,11 +286,22 @@ test('contrast: image rows use dim/opacity and the worst region; fix lifts the f
   const row = bad.find((r) => r.pair.startsWith('foreground/image'));
   assert.ok(row && !row.ok, `expected failure, got ${row && row.ratio}`);
   assert.match(row.pair, /col [23] row [12]/);
+  assert.match(row.pair, /((?:middle|bottom), (?:center-right|right); col [23] row [12])/, 'a human position comes with the grid cell');
+  assert.match(row.where, /^(middle|bottom), (center-right|right)$/);
   const dimmed = K.report(p, { image: bright, dim: 0.7, opacity: 0.6 }).find((r) => r.pair.startsWith('foreground/image'));
   assert.ok(dimmed.ratio > row.ratio && dimmed.ok);
   const { palette, changes } = K.fix(p, { image: bright });
   assert.ok(K.report(palette, { image: bright }).every((r) => r.ok), 'all rows pass');
   assert.ok(changes.some((c) => c.key === 'foreground'));
+});
+
+test('regionName: reads a grid cell as a place in the picture', () => {
+  assert.strictEqual(K.regionName(2, 0, 4, 3), 'top, center-right');
+  assert.strictEqual(K.regionName(0, 2, 4, 3), 'bottom, left');
+  assert.strictEqual(K.regionName(1, 1, 3, 3), 'middle, center');
+  assert.strictEqual(K.regionName(1, 0, 2, 1), 'right');
+  assert.strictEqual(K.regionName(0, 0, 1, 1), 'whole image');
+  assert.strictEqual(K.regionName(4, 0, 6, 2), 'top, column 5 of 6');
 });
 
 test('fromScheme detects an Alacritty TOML that starts with a [colors.*] table', () => {

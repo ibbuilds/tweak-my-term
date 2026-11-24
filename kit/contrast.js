@@ -28,6 +28,15 @@ function imageTone(palette, opts) {
   }
   return { lightBg, lum: pick.lum, region: pick.region };
 }
+// A grid cell as a place in the picture: (2, 0) of 4x3 is "top, center-right".
+function regionName(col, row, cols, rows) {
+  const X = { 2: ['left', 'right'], 3: ['left', 'center', 'right'], 4: ['left', 'center-left', 'center-right', 'right'] };
+  const Y = { 2: ['top', 'bottom'], 3: ['top', 'middle', 'bottom'] };
+  const parts = [];
+  if (rows > 1) parts.push(Y[rows] ? Y[rows][row] : `row ${row + 1} of ${rows}`);
+  if (cols > 1) parts.push(X[cols] ? X[cols][col] : `column ${col + 1} of ${cols}`);
+  return parts.join(', ') || 'whole image';
+}
 const ratioLum = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 
 // Rows: { pair, ratio, min, ok, [hard] }. Fix targets use `fg`/`bg` keys internally (not exported).
@@ -45,9 +54,10 @@ function report(palette, opts = {}) {
   if (opts.image) {
     const tone = imageTone(palette, opts);
     const ratio = ratioLum(C.luminance(palette.foreground), tone.lum);
+    const where = regionName(tone.region.col, tone.region.row, opts.cols || 4, opts.rows || 3);
     rows.push({
-      pair: `foreground/image (worst region col ${tone.region.col} row ${tone.region.row})`,
-      ratio: Math.round(ratio * 100) / 100, min: 4.5, ok: ratio >= 4.5,
+      pair: `foreground/image (worst region ${where}; col ${tone.region.col} row ${tone.region.row})`,
+      ratio: Math.round(ratio * 100) / 100, min: 4.5, ok: ratio >= 4.5, where,
     });
   }
   return rows;
@@ -93,4 +103,4 @@ function fix(palette, opts = {}) {
   return { palette: p, changes };
 }
 
-module.exports = { report, fix };
+module.exports = { report, fix, regionName };
