@@ -133,11 +133,29 @@ role in the accents. Never mix icon sets.
   settings.json** (`tmt stage merge-json {wt-settings}`).
 - Theme: tab row and tab colors from the palette (`tabRow.background`, `tab.background`,
   `tab.showCloseButton`), `window.applicationTheme`. Frame keys are preview-only: unverified.
-- Panes at startup: `startupActions`, e.g. `"; sp -V -s 0.36 -p \"Fetch\" ; sp -H -s 0.45 -p
-  \"Monitor\" ; mf left"` (there is no focus-pane; use `mf`). Give each pane its own profile.
-- Images: **sixel only** (no kitty/iTerm2). fastfetch `"logo": {"type": "sixel"}` (not
-  auto), chafa `-f sixels`, yazi previews. Sixel through Git Bash is unverified: test it in
-  the trial; if it fails, run the image pane with a native shell (pwsh/cmd profile).
+- Panes at startup: `startupActions`, e.g. `"nt -p \"Main\" ; sp -H -s 0.28 -p \"Viz\" ; sp
+  -V -s 0.34 -p \"Clock\" ; fp -t 0 ; sp -V -s 0.34 -p \"Art\" ; fp -t 0"`. Focus by pane id
+  (`fp -t <n>`, creation order), not geometry. Give each pane its own profile with the same
+  `tabTitle` + `suppressApplicationTitle`. `startupActions` run only when WT starts fresh.
+  To preview a layout in a running WT, `wt -w new <same commands>` works, but commands sent
+  to a running WT can race (splits land on the wrong pane): if a shot shows that, relaunch;
+  it is not a config bug. Never close or kill WT to test: every window is one process.
+- `profiles.defaults` in settings.json outrank a fragment's profile keys. When the user's
+  defaults hold keys the look must change (a pixel shader, a background), put the look's
+  profiles in settings.json `profiles.list` (merge by guid) and move those keys from
+  defaults onto the user's own profiles.
+- Images: **sixel only** (no kitty/iTerm2), drawn at 10x20 px per cell. Works through Git
+  Bash (checked on 1.25). `tmt art sixel <img> <out.six> --width <px>` makes the file;
+  fastfetch `"logo": {"type": "raw", "source": "<file>.six", "width": W, "height": H}`
+  (W x H in cells) or `cat` it. A pane that draws an image at launch should wait ~1s for
+  the startup splits, or the image is cut. Bash panes started by WT lack `/usr/bin` in
+  PATH for tools like `sleep`: use `read -rt 1.2 _ <> <(:)`.
+- Write Nerd Font glyphs into generated files as `\uXXXX` escapes (pill caps
+  ``/``, folder ``), never pasted: private-use characters get lost in
+  transit and the prompt renders square.
+- A bash rc that wraps the user's own rc must check how their prompt hooks run: if their
+  rc drives `precmd_functions` itself, removing their prompt function also drops
+  starship's hook; put `starship_precmd` first in `PROMPT_COMMAND`.
 - No pane gap, border color or rounded pane frames. Glow/scanlines/vignette are possible
   with one `experimental.pixelShaderPath` HLSL shader; keep it subtle.
 
