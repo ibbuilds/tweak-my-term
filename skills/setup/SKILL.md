@@ -31,7 +31,8 @@ tmt audit             # audit.md: what to keep, improve, or add, judged by the d
 
 Read the detect output and `audit.md` before asking anything. Don't ask what you can
 detect. You are improving the user's terminal, not replacing it: everything under **Keep**
-stays (palette, prompt, aliases, keybindings) unless the request is to change it; the
+stays (palette, prompt, aliases, keybindings) unless the request is to change it (a
+new look or aesthetic is: it restyles the prompt to match, see step 8); the
 **Improve** and **Missing** lines are where the new look starts; **Facts** (layout, shader,
 fetch, multiplexer) are what the new layout builds on. Read `current.json` for exact
 values (hexes, font, padding) and reuse them in look.json for whatever you keep.
@@ -211,7 +212,10 @@ one why pasted on 4+ elements does not count. The why ties each choice to the br
 of guessing. Also decide `prompt`, `onStart`, `tools`, `layout` and `window` ("none" is a
 decision). Prompts keep the user's other hooks (append to `PROMPT_COMMAND`, don't replace
 it) and read git state without a subprocess per prompt on Windows. `tmt plan` lists what is
-"Not restyled", what the look "leaves undecided" and the "Elements undecided"; fix all before asking for approval.
+"Not restyled", what the look "leaves undecided" and the "Elements undecided". These are a
+checklist, not a gate: finish every one for the terminals and shells the user will open
+this look in; for a terminal the brief leaves out of scope, write one line in the brief
+("scope: WezTerm only; Windows Terminal unchanged") and skip its elements.
 
 Targets use `~` and tokens (`{wt-settings}`, `{ps-profile}`, `{xdg-config}` ...). Keep
 the user's existing settings: use `block` and `merge-json` over `write` for files the user
@@ -239,14 +243,20 @@ machine half-applied; the Stop hook enforces this.
 ## 11. Iterate until it holds up
 
 The preview is a sketch; the real terminal is the result. Loop:
-1. Open the new look (a trial window is fine: `wt -w new -p "<profile>"`), wait for the
-   panes to draw, `tmt shot` (it prints where it saved the PNG).
+1. Open the new look in a trial window (`wt -w new -p "<profile>"`, or WezTerm:
+   `wezterm-gui start --always-new-process`), wait for the panes to draw, then
+   `tmt shot --title <window title>` or `--pid <terminal pid>` (it prints the PNG path).
 2. `tmt art compare <run>/refs/primary.png <shot.png> --out <run>/compare-<n>.png`
    and Read the side-by-side.
 3. Score it honestly against the playbook's seven rules and the reference: palette from the
    art repeated 3+ times? one focal element? real art? living data? one frame treatment?
    readable text, art uncovered? icons rendering (tofu boxes = missing Nerd Font)?
-   anything a dotfiles.lol viewer would call default or empty?
+   anything a dotfiles.lol viewer would call default or empty? Is the window used: besides
+   the art and the shell, 1-3 panes or areas with a job (fetch, clock, bonsai, visualizer,
+   monitor, banner) unless the brief asked for a single pane? A lone prompt in a corner of
+   a big dark window reads unfinished. Kit widgets: `tmt art clock|bonsai|banner|sixel`.
+   Is the prompt restyled to the look (no leftover brackets or colors from the old one)?
+   Is the whole window styled: tabs, tab bar, status, window buttons, border?
 4. Anything fails or the reference clearly looks better: fix it (new run: stage, plan,
    approve, apply) and go to 1. Swap the asset if the art is the weak part.
 Stop only when the shot holds up next to the reference. Show the user the final
@@ -270,5 +280,7 @@ times before/after, and anything that couldn't be done with the closest alternat
 - No shell access (can't run `tmt`)? Say so, change nothing, and give the exact `tmt`
   commands. If you also offer hand edits, put "copy the file first" (backup) as step 1.
 - A trial window (e.g. `wt -w new ...` with the planned panes, to see that they start) is
-  fine before approval; it changes no config. Close it when done (stop the processes it
-  started) and say you did, so nothing is left running on the user's desktop.
+  fine before approval; it changes no config. Never close, kill or `taskkill` a terminal
+  window or process yourself, not even one you opened or filtered by title: all Windows
+  Terminal windows share one process, and the agent's own session may run inside it. Tell
+  the user which trial windows are open so they can close them.

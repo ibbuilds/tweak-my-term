@@ -157,6 +157,12 @@ role in the accents. Never mix icon sets.
 - A bash rc that wraps the user's own rc must check how their prompt hooks run: if their
   rc drives `precmd_functions` itself, removing their prompt function also drops
   starship's hook; put `starship_precmd` first in `PROMPT_COMMAND`.
+- Restyling a hand-rolled bash prompt for a new look: in the look's own rc (or a block at
+  the end of ~/.bashrc), source the user's rc with its banner quieted, drop their prompt
+  hook from `PROMPT_COMMAND` (`PROMPT_COMMAND=("${PROMPT_COMMAND[@]/their_fn}")`), then
+  `eval "$(starship init bash)"` with the look's `STARSHIP_CONFIG`. Their rc stays
+  untouched, so `tmt restore` is trivial; a leftover bracket or color from the old prompt
+  in the shot means the hook still runs.
 - No pane gap, border color or rounded pane frames. Glow/scanlines/vignette are possible
   with one `experimental.pixelShaderPath` HLSL shader; keep it subtle.
 
@@ -175,6 +181,11 @@ The whole window is the design, not just the panes (checked on 20240203):
   remapped to dark saturated colors.
 - WezTerm hot-reloads its config into open windows. Shoot a trial window with
   `tmt shot --pid <wezterm-gui pid>`.
+- Paths inside wezterm.lua: `wezterm.home_dir .. '/.config/<look>/art.png'`, never a
+  hard-coded absolute home path (it breaks on another machine and leaks the username).
+- Stable 20240203 accepts `INTEGRATED_BUTTONS|RESIZE` with `use_fancy_tab_bar = false`;
+  the `tab_bar_style.window_*` values are plain formatted text (pills, glyphs, words), and
+  the frame border draws cleanly at 1-3px.
 
 **zellij (native Windows since 0.44; 0.46 checked, `winget install Zellij.Zellij`)** — rounded,
 titled pane frames and KDL layouts inside any terminal; the closest to "floating cards". Pane
