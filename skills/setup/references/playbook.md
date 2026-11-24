@@ -150,6 +150,7 @@ role in the accents. Never mix icon sets.
   (W x H in cells) or `cat` it. A pane that draws an image at launch should wait ~1s for
   the startup splits, or the image is cut. Bash panes started by WT lack `/usr/bin` in
   PATH for tools like `sleep`: use `read -rt 1.2 _ <> <(:)`.
+- Art generators: `tmt art banner "NEON\nSUNSET" banner.ans --stops "#a,#b,#c" --shadow "#hex" --tagline "..."` makes a pixel-font gradient banner (`cat` it from the rc); `tmt art clock clock.js --stops ... --date-color ...` writes a standalone gradient clock for a pane (`node clock.js`, scales to the pane).
 - Write Nerd Font glyphs into generated files as `\uXXXX` escapes (pill caps
   ``/``, folder ``), never pasted: private-use characters get lost in
   transit and the prompt renders square.

@@ -108,7 +108,8 @@ wallpaper in the primary reference's repo (`tmt parts rice <repo>`) → generate
 (`tmt art scene`) only as a last resort. The art stays on the user's machine for their
 personal use; the repo ships none. Show the anchor to the user before continuing.
 The same search finds the in-terminal art: character art, logos and sprites for the fetch
-image (sixel) or `tmt art ascii`.
+image (sixel) or `tmt art ascii`. Generated text art needs no source image: `tmt art banner` (pixel-font gradient
+banner `.ans`) and `tmt art clock` (a standalone gradient clock script for a pane).
 
 ## 4. Style → design tokens
 

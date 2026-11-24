@@ -1,5 +1,5 @@
 'use strict';
-// `tmt art ...`: scene, treat, palette, scheme, contrast, ascii, preview. main(argv) gets the raw args after `art`.
+// `tmt art ...`: scene, treat, palette, scheme, contrast, ascii, preview, icon, compare, sixel, banner, clock. main(argv) gets the raw args after `art`.
 // Errors are thrown as Error with a readable message; the caller prints them.
 const fs = require('fs');
 const path = require('path');
@@ -44,6 +44,13 @@ const HELP = `tmt art: build the visual anchor, the background and the palette
   tmt art sixel <image> <out.six> [--width px] [--colors 128]
       real art as a sixel file for Windows Terminal/WezTerm panes (cat it, or fastfetch logo type raw)
 
+  tmt art banner "<text>" <out.ans> [--stops "#a,#b,#c"] [--shadow #hex] [--tagline "..."] [--tagline-color #hex] [--scale 1]
+      pixel-font banner (A-Z 0-9 . , ! ? - : ' /; "\\n" starts a new line) with a horizontal gradient over the
+      stops, an optional dithered shadow and a tagline; cat the file in a pane or from a bashrc
+  tmt art clock <out.js> [--stops "#a,#b,#c"] [--date-color #hex] [--bg #hex]
+      a standalone clock script (no dependencies): gradient block digits scaled and centered to the pane, the date
+      below, redrawn every second; run it in a pane with: node <out.js>
+
 Paths inside look.json are relative to the look file. Add --json for machine-readable output.`;
 
 const ALLOWED = {
@@ -57,6 +64,8 @@ const ALLOWED = {
   icon: ['motif', 'palette', 'size', 'accent'],
   compare: ['out', 'height'],
   sixel: ['width', 'colors'],
+  banner: ['stops', 'shadow', 'tagline', 'tagline-color', 'scale'],
+  clock: ['stops', 'date-color', 'bg'],
 };
 const BOOLEAN = new Set(['json', 'invert', 'help']);
 
@@ -211,6 +220,29 @@ function cmdSixel(pos, flags, json) {
   fs.writeFileSync(pos[1], text, 'latin1');
   return emit(json, { out: path.resolve(pos[1]), width: img.width, height: img.height, bytes: text.length },
     `Wrote ${path.resolve(pos[1])} (${img.width}x${img.height} px sixel, ${text.length} bytes). Show it: cat it in the pane, or fastfetch "logo": {"type": "raw", "source": <file>, "width": <cols>, "height": <rows>}.`);
+}
+
+const stopList = (flags) => (flags.stops === undefined ? undefined : str(flags, 'stops').split(',').map((s) => s.trim()).filter(Boolean));
+
+function cmdBanner(pos, flags, json) {
+  need(pos, 2, 'tmt art banner "<text>" <out.ans> [--stops "#a,#b,#c"] [--shadow #hex] [--tagline "..."] [--tagline-color #hex] [--scale 1]');
+  const text = require('./banner').render(pos[0].replace(/\\n/g, '\n'), {
+    stops: stopList(flags), shadow: str(flags, 'shadow'), tagline: str(flags, 'tagline'), taglineColor: str(flags, 'tagline-color'), scale: num(flags, 'scale', 1, 8),
+  });
+  fs.mkdirSync(path.dirname(path.resolve(pos[1])), { recursive: true });
+  fs.writeFileSync(pos[1], text);
+  const plain = text.replace(/\x1b\[[0-9;]*m/g, '').replace(/\n$/, '').split('\n');
+  const data = { out: path.resolve(pos[1]), lines: plain.length, columns: Math.max(...plain.map((l) => [...l].length)), bytes: Buffer.byteLength(text) };
+  return emit(json, data, `Wrote ${data.out} (${data.columns} columns x ${data.lines} rows). Show it: cat it in the pane, or from the shell rc at startup.`);
+}
+
+function cmdClock(pos, flags, json) {
+  need(pos, 1, 'tmt art clock <out.js> [--stops "#a,#b,#c"] [--date-color #hex] [--bg #hex]');
+  const src = require('./clock').script({ stops: stopList(flags), dateColor: str(flags, 'date-color'), bg: str(flags, 'bg') });
+  fs.mkdirSync(path.dirname(path.resolve(pos[0])), { recursive: true });
+  fs.writeFileSync(pos[0], src);
+  const data = { out: path.resolve(pos[0]), bytes: Buffer.byteLength(src) };
+  return emit(json, data, `Wrote ${data.out} (${data.bytes} bytes). Run it in a pane: node ${pos[0]} (Ctrl+C to stop; TMT_CLOCK_ONCE=1 prints one frame).`);
 }
 
 // The target (reference terminal) left, the real screenshot right, same height, for judging the result.
@@ -403,7 +435,7 @@ function cmdPreview(pos, flags, json) {
   return emit(json, data, `Wrote ${out} (${data.bytes} bytes)${data.swatch ? `\nWrote ${flags.swatch}` : ''}${shotNote}\nOpen it in a browser and approve the look before anything is applied.`);
 }
 
-const COMMANDS = { scene: cmdScene, treat: cmdTreat, palette: cmdPalette, scheme: cmdScheme, contrast: cmdContrast, ascii: cmdAscii, preview: cmdPreview, icon: cmdIcon, compare: cmdCompare, sixel: cmdSixel };
+const COMMANDS = { scene: cmdScene, treat: cmdTreat, palette: cmdPalette, scheme: cmdScheme, contrast: cmdContrast, ascii: cmdAscii, preview: cmdPreview, icon: cmdIcon, compare: cmdCompare, sixel: cmdSixel, banner: cmdBanner, clock: cmdClock };
 
 function main(argv = []) {
   const { flags, pos } = parseArgs(argv);
