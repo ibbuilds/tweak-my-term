@@ -17,6 +17,7 @@
         { "manager": "scoop", "id": "starship" }
       ],
       "detect": ["starship", "--version"],
+      "paths": ["%ProgramFiles%/starship/bin/starship.exe", "%LOCALAPPDATA%/Microsoft/WinGet/Links/starship.exe", "~/scoop/shims/starship.exe"],
       "config": ["~/.config/starship.toml"],
       "notes": "Config lives at %USERPROFILE%\\.config\\starship.toml (same relative path as Linux). Chocolatey (choco install starship) and the MSI from GitHub releases also exist. Works in Git Bash, Windows PowerShell 5.1, PowerShell 7, nushell and cmd (Clink 1.2.30+). No built-in validator: run `starship print-config` to see the merged config and `starship explain`/`starship timings` to inspect the prompt."
     },

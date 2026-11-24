@@ -17,6 +17,7 @@
         { "manager": "scoop", "id": "fastfetch" }
       ],
       "detect": ["fastfetch", "--version"],
+      "paths": ["~/scoop/shims/fastfetch.exe", "%LOCALAPPDATA%/Microsoft/WinGet/Links/fastfetch.exe", "%LOCALAPPDATA%/Microsoft/WinGet/Packages/Fastfetch-cli.Fastfetch_*/fastfetch.exe", "%ProgramFiles%/Fastfetch/fastfetch.exe"],
       "config": ["~/.config/fastfetch/config.jsonc"],
       "validate": ["fastfetch", "-c", "{file}", "--show-errors"],
       "notes": "Search paths printed by `fastfetch --list-config-paths` on Windows 11 (2.71.0): ~/.config/fastfetch/, ~/fastfetch/, <Git>/mingw64/etc/fastfetch/ (if Git for Windows is installed), %PROGRAMDATA%/fastfetch/, %APPDATA%/fastfetch/, %LOCALAPPDATA%/fastfetch/. In JSONC paths use %ENVVAR% syntax; ~ expansion needs v2.41.0+. Image logos use the platform image framework (WIC), no ImageMagick."

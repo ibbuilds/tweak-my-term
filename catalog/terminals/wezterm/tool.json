@@ -17,6 +17,7 @@
         { "manager": "choco", "id": "wezterm" }
       ],
       "detect": ["wezterm", "--version"],
+      "paths": ["%ProgramFiles%/WezTerm/wezterm.exe", "%ProgramFiles(x86)%/WezTerm/wezterm.exe", "%LOCALAPPDATA%/Microsoft/WinGet/Links/wezterm.exe", "~/scoop/shims/wezterm.exe"],
       "config": ["~/.wezterm.lua", "~/.config/wezterm/wezterm.lua"],
       "notes": "Default shell on Windows is %COMSPEC% (cmd.exe), not PowerShell or bash: set default_prog (see default-shell recipe). Stable 20240203 is the latest tagged release; many docs on the main branch describe nightly-only options, each recipe states the version a key needs. No dedicated config validator: wezterm.config_builder() (since 20230320) warns or errors on unknown keys when the config loads, and load errors are shown in an on-screen overlay."
     },

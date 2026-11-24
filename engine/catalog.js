@@ -84,9 +84,17 @@ function validatorFor(abs, osName = paths.platform()) {
   return null;
 }
 
+/** Known install locations (tool.json `paths`, unexpanded) of the tool whose detect command is cmd. */
+function knownPaths(cmd, osName = paths.platform()) {
+  return tools().flatMap((t) => {
+    const o = t.os && t.os[osName];
+    return o && o.paths && o.detect && o.detect[0] === cmd ? o.paths : [];
+  });
+}
+
 function capabilities() {
   const f = path.join(ROOT, 'capabilities.json');
   return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null;
 }
 
-module.exports = { tools, get, configPaths, userConfigs, isPrivate, validatorFor, capabilities, ROOT };
+module.exports = { tools, get, configPaths, userConfigs, isPrivate, validatorFor, knownPaths, capabilities, ROOT };

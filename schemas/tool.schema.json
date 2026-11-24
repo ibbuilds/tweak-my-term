@@ -68,6 +68,7 @@
           }
         },
         "detect": { "type": "array", "items": { "type": "string" }, "description": "Command (argv) that prints the version." },
+        "paths": { "type": "array", "items": { "type": "string" }, "description": "Known install locations of the detect command's program when installers leave it off PATH. Tokens: %VAR% (an unset variable skips the entry), ~, and * inside a folder name." },
         "config": { "type": "array", "items": { "type": "string" }, "description": "Config paths with tokens." },
         "validate": { "type": "array", "items": { "type": "string" }, "description": "Command (argv) that checks the config; {file} is replaced." },
         "notes": { "type": "string" }

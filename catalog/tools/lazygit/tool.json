@@ -16,6 +16,7 @@
         { "manager": "scoop", "id": "lazygit", "notes": "In the extras bucket: scoop bucket add extras." }
       ],
       "detect": ["lazygit", "--version"],
+      "paths": ["%LOCALAPPDATA%/Microsoft/WinGet/Links/lazygit.exe", "~/scoop/shims/lazygit.exe"],
       "config": ["{localappdata}/lazygit/config.yml", "{xdg-config}/lazygit/config.yml"],
       "notes": "Docs default: %LOCALAPPDATA%\\lazygit\\config.yml (also found in %APPDATA%\\lazygit\\config.yml). Observed on Windows 11 with XDG_CONFIG_HOME set: `lazygit --print-config-dir` returned <XDG_CONFIG_HOME>/lazygit, so ask lazygit for the directory before writing."
     },

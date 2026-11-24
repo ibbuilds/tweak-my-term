@@ -16,6 +16,7 @@
         { "manager": "scoop", "id": "yazi" }
       ],
       "detect": ["yazi", "--version"],
+      "paths": ["%LOCALAPPDATA%/Microsoft/WinGet/Links/yazi.exe", "~/scoop/shims/yazi.exe"],
       "config": ["{appdata}/yazi/config/yazi.toml", "{appdata}/yazi/config/theme.toml", "{appdata}/yazi/config/keymap.toml", "{appdata}/yazi/config/flavors"],
       "notes": "Not installed on the verification machine: facts are from the official docs. Needs file(1): use file.exe from Git for Windows and set YAZI_FILE_ONE to it (docs: the only recommended way)."
     },

@@ -129,7 +129,7 @@ async function main() {
       const st = run.current();
       if (st && ['open', 'planned', 'approved'].includes(st.status)) fs.writeFileSync(path.join(run.runDir(st.id), 'detect.json'), JSON.stringify(d, null, 2) + '\n');
       return out(d, json, (x) => {
-        const inst = Object.entries(x.tools).filter(([, v]) => v.installed).map(([k, v]) => `${k} ${v.version || ''}`.trim());
+        const inst = Object.entries(x.tools).filter(([, v]) => v.installed).map(([k, v]) => `${k} ${v.version || ''}${v.onPath === false ? ` [${v.path}, not on PATH]` : ''}`.trim());
         const miss = Object.entries(x.tools).filter(([, v]) => !v.installed).map(([k]) => k);
         const terms = Object.entries(x.terminals).filter(([, v]) => v.installed).map(([k]) => k);
         return [`OS: ${x.os.name} ${x.os.distro || x.os.release} ${x.os.arch}   node ${x.node}`,

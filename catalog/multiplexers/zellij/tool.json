@@ -17,6 +17,7 @@
         { "manager": "scoop", "id": "zellij", "notes": "Verified in scoop main (0.46.0)." }
       ],
       "detect": ["zellij", "--version"],
+      "paths": ["%LOCALAPPDATA%/Zellij/zellij.exe", "%ProgramFiles%/Zellij/zellij.exe", "%LOCALAPPDATA%/Microsoft/WinGet/Packages/Zellij.Zellij_*/zellij.exe", "%LOCALAPPDATA%/Microsoft/WinGet/Links/zellij.exe", "~/scoop/shims/zellij.exe"],
       "config": ["{xdg-config}/zellij/config.kdl"],
       "validate": ["zellij", "--config", "{file}", "setup", "--check"],
       "notes": "Native Windows builds arrived in 0.44.0 (MSI installer and zip on GitHub releases; also `irm https://zellij.dev/launch.ps1 | iex`). Config dir is unclear across versions: the docs search --config-dir, ZELLIJ_CONFIG_DIR, then $HOME/.config/zellij; reports for 0.44 say %USERPROFILE%\\.config\\zellij is used in some builds and %APPDATA%\\Zellij\\config in others. Run `zellij setup --check` to see the real [CONFIG DIR], or pin it with $env:ZELLIJ_CONFIG_DIR. Zellij picks the pane shell from $env:SHELL before default_shell (reported); set default_shell \"pwsh\" and check. validate argv is from the docs (global --config flag + `setup --check`) and was not run here; the exit code on a bad config is unverified."

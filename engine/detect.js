@@ -11,9 +11,9 @@ const sys = require('./sys');
 const catalog = require('./catalog');
 const fonts = require('./fonts');
 
-function run(cmd, args, timeout = 8000) {
+function run(cmd, args, timeout = 8000, known) {
   return new Promise((resolve) => {
-    const exe = sys.resolveCmd(cmd);
+    const exe = sys.findTool(cmd, known);
     if (!exe) return resolve(null);
     const shell = sys.WIN && /\.(cmd|bat)$/i.test(exe);
     let out = '';
@@ -34,7 +34,25 @@ function run(cmd, args, timeout = 8000) {
 const firstLine = (s) => (s ? s.split(/\r?\n/).find((l) => l.trim()) || '' : '').trim().slice(0, 120);
 const version = (s) => { const m = /(\d+\.\d+(?:\.\d+)?(?:[-+.\w]*)?)/.exec(s || ''); return m ? m[1] : null; };
 
-const MAC_APPS = { 'iterm2': 'iTerm.app', ghostty: 'Ghostty.app', kitty: 'kitty.app', wezterm: 'WezTerm.app', alacritty: 'Alacritty.app', 'terminal-app': 'Terminal.app' };
+/**
+ * Is this catalog tool here? Runs its detect command, from PATH or else from the tool's known
+ * install folders (tool.json `paths`). Reports where it ran from when that is the tool's own program.
+ */
+async function probe(t, osName) {
+  const o = t.os && t.os[osName];
+  if (!o || !o.detect || !o.detect.length) return null;
+  const cmd = o.detect[0];
+  const known = o.paths || [];
+  const out = await run(cmd, o.detect.slice(1), 8000, known);
+  // no output (e.g. an Appx query for a package that isn't there) means not installed
+  if (!out) return { installed: false };
+  const r = { installed: true, version: version(out), raw: firstLine(out) };
+  const exe = sys.findTool(cmd, known);
+  if (exe && (known.length || path.basename(cmd, path.extname(cmd)) === t.id)) { r.path = exe; r.onPath = Boolean(sys.resolveCmd(cmd)); }
+  return r;
+}
+
+const MAC_APPS ={ 'iterm2': 'iTerm.app', ghostty: 'Ghostty.app', kitty: 'kitty.app', wezterm: 'WezTerm.app', alacritty: 'Alacritty.app', 'terminal-app': 'Terminal.app' };
 const MANAGERS = { windows: ['winget', 'scoop', 'choco'], macos: ['brew', 'port', 'nix'], linux: ['apt-get', 'dnf', 'pacman', 'zypper', 'apk', 'flatpak', 'snap', 'brew', 'nix'] };
 
 async function detect() {
@@ -63,12 +81,7 @@ async function detect() {
   for (const t of catalog.tools()) {
     const o = t.os && t.os[osName];
     if (!o || !o.supported) continue;
-    if (o.detect && o.detect.length) {
-      jobs.push(run(o.detect[0], o.detect.slice(1)).then((out) => {
-        // no output (e.g. an Appx query for a package that isn't there) means not installed
-        result.tools[t.id] = !out ? { installed: false } : { installed: true, version: version(out), raw: firstLine(out) };
-      }));
-    }
+    if (o.detect && o.detect.length) jobs.push(probe(t, osName).then((r) => { result.tools[t.id] = r; }));
   }
   await Promise.all(jobs);
 
@@ -123,4 +136,4 @@ async function detect() {
   return result;
 }
 
-module.exports = { detect };
+module.exports = { detect, probe };

@@ -656,7 +656,7 @@ function verify({ exec = sys.exec } = {}) {
         .map((x) => (typeof x === 'string' ? x : `${x.cmd} (profile ${x.profile})`));
       return missing.length ? { name: c.name, status: 1, output: `not installed or not on PATH: ${missing.join(', ')}` } : { name: c.name, status: 0 };
     }
-    if (!sys.resolveCmd(c.argv[0]) && !fs.existsSync(c.argv[0])) return { name: c.name, status: 0, skipped: `${c.argv[0]} not installed` };
+    if (!sys.findTool(c.argv[0]) && !fs.existsSync(c.argv[0])) return { name: c.name, status: 0, skipped: `${c.argv[0]} not installed` };
     // In a simulated home, the tools must read that home (zellij layouts, includes, themes).
     // Not USERPROFILE: Windows tools (delta) then fail to find their known folders.
     const env = paths.fake() ? { ...process.env, HOME: paths.home(), XDG_CONFIG_HOME: path.join(paths.home(), '.config') } : undefined;

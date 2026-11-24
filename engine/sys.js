@@ -40,9 +40,22 @@ function resolveCmd(cmd) {
   return which(cmd);
 }
 
+/**
+ * Like resolveCmd, but also tries the tool's known install folders (catalog `paths`) for
+ * programs an installer leaves off PATH (WezTerm, Zellij on Windows). Use it to RUN a tool;
+ * use resolveCmd to ask whether a new shell or pane would find it.
+ */
+function findTool(cmd, known) {
+  const exe = resolveCmd(cmd);
+  if (exe) return exe;
+  const p = require('./paths');
+  const list = known || require('./catalog').knownPaths(cmd, p.platform());
+  return p.exeCandidates(list)[0] || null;
+}
+
 /** Run a command; .cmd/.bat shims on Windows go through the shell. */
 function exec(cmd, args = [], opts = {}) {
-  const exe = resolveCmd(cmd) || cmd;
+  const exe = findTool(cmd) || cmd;
   const shell = WIN && /\.(cmd|bat)$/i.test(exe);
   const r = spawnSync(shell ? `"${exe}"` : exe, shell ? args.map((a) => (/[\s"&|<>^]/.test(a) ? `"${a.replace(/"/g, '""')}"` : a)) : args, {
     encoding: 'utf8', windowsHide: true, timeout: opts.timeout || 120000, env: opts.env || process.env, input: opts.input, shell, cwd: opts.cwd,
@@ -50,4 +63,4 @@ function exec(cmd, args = [], opts = {}) {
   return { status: r.error ? -1 : r.status, stdout: r.stdout || '', stderr: r.error ? String(r.error.message) : (r.stderr || '') };
 }
 
-module.exports = { which, gitBash, resolveCmd, exec, WIN };
+module.exports = { which, gitBash, resolveCmd, findTool, exec, WIN };

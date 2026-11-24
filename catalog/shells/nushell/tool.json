@@ -17,6 +17,7 @@
         { "manager": "scoop", "id": "nu" }
       ],
       "detect": ["nu", "--version"],
+      "paths": ["%ProgramFiles%/nu/bin/nu.exe", "%LOCALAPPDATA%/Programs/nu/bin/nu.exe", "%LOCALAPPDATA%/Microsoft/WinGet/Links/nu.exe", "~/scoop/shims/nu.exe"],
       "config": ["{appdata}/nushell/config.nu", "{appdata}/nushell/env.nu", "{appdata}/nushell/autoload"],
       "validate": ["nu", "-n", "-c", "nu-check --debug '{file}'"],
       "notes": "Config dir is $nu.default-config-dir = %APPDATA%\\nushell (C:\\Users\\<user>\\AppData\\Roaming\\nushell); XDG_CONFIG_HOME overrides it on every OS. Not a login shell by default: set it in the terminal profile (Windows Terminal commandline `nu`)."

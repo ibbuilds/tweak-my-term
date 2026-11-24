@@ -17,6 +17,7 @@
         { "manager": "scoop", "id": "oh-my-posh", "notes": "Verified in the scoop main bucket (33.2.0); docs themselves list winget, manual and chocolatey." }
       ],
       "detect": ["oh-my-posh", "--version"],
+      "paths": ["%LOCALAPPDATA%/Programs/oh-my-posh/bin/oh-my-posh.exe", "%LOCALAPPDATA%/Microsoft/WinGet/Links/oh-my-posh.exe", "~/scoop/shims/oh-my-posh.exe"],
       "config": ["~/.config/oh-my-posh/config.omp.json"],
       "notes": "The config path is a catalog convention: Oh My Posh has no default file, you point init at one with --config (local path, theme name, or URL; local file is fastest). Works in PowerShell 5.1/7 (`init pwsh`), Git Bash, cmd (Clink), nushell, fish and zsh. No config validator command is documented: use the JSON schema (https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json) in an editor, and `oh-my-posh print primary --config <file> --shell uni` to render once."
     },

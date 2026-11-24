@@ -81,6 +81,48 @@ function expand(p, { os: osName = platform() } = {}) {
   return path.resolve(s);
 }
 
+function envVar(name) {
+  const n = name.toLowerCase();
+  if (n === 'localappdata') return localAppData();
+  if (n === 'appdata') return appData();
+  const k = Object.keys(process.env).find((x) => x.toLowerCase() === n);
+  return k ? process.env[k] : null;
+}
+
+/**
+ * Existing executables among known install locations (tool.json `paths`). Entries may use
+ * %VAR% (an unset one drops the entry), ~ and a * in a folder name (winget package folders).
+ * Read-only: nothing is created.
+ */
+function exeCandidates(list) {
+  const out = [];
+  for (const raw of list || []) {
+    let missing = false;
+    let s = String(raw).replace(/\\/g, '/').replace(/%([^%]+)%/g, (_, v) => {
+      const val = envVar(v);
+      if (!val) missing = true;
+      return String(val || '').replace(/\\/g, '/');
+    });
+    if (missing) continue;
+    if (s === '~' || s.startsWith('~/')) s = home().replace(/\\/g, '/') + s.slice(1);
+    const segs = s.split('/');
+    let bases = [segs[0] === '' ? '/' : /^[A-Za-z]:$/.test(segs[0]) ? `${segs[0]}/` : null];
+    if (!bases[0]) continue;
+    for (const seg of segs.slice(1)) {
+      if (!seg) continue;
+      if (!seg.includes('*')) { bases = bases.map((b) => path.join(b, seg)); continue; }
+      const re = new RegExp(`^${seg.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`, 'i');
+      bases = bases.flatMap((b) => {
+        try { return fs.readdirSync(b).filter((e) => re.test(e)).sort().map((e) => path.join(b, e)); } catch { return []; }
+      });
+    }
+    for (const b of bases) {
+      try { if (fs.statSync(b).isFile()) out.push(path.resolve(b)); } catch { /* not there */ }
+    }
+  }
+  return out;
+}
+
 function inside(child, parent) {
   const rel = path.relative(parent, child);
   return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
@@ -102,4 +144,4 @@ function pretty(abs) {
     ? path.join('~', path.relative(h, abs)).replace(/\\/g, '/') : abs;
 }
 
-module.exports = { home, fake, platform, stateRoot, expand, target, pretty, documents, localAppData, appData, xdgConfig, wtSettings };
+module.exports = { home, fake, platform, stateRoot, expand, exeCandidates, target, pretty, documents, localAppData, appData, xdgConfig, wtSettings };

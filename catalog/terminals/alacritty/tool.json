@@ -15,6 +15,7 @@
         { "manager": "winget", "id": "Alacritty.Alacritty" }
       ],
       "detect": ["alacritty", "--version"],
+      "paths": ["%ProgramFiles%/Alacritty/alacritty.exe", "%LOCALAPPDATA%/Microsoft/WinGet/Links/alacritty.exe", "~/scoop/shims/alacritty.exe"],
       "config": ["{appdata}/alacritty/alacritty.toml"],
       "notes": "Alacritty does not create the config file or folder. No config check command: `alacritty migrate --dry-run` exits with an error on any file already in TOML format, so it is not a validator. Config errors and unused keys show in the alacritty log at startup. Default shell on Windows is powershell. Needs ConPTY (Windows 10 1809+) and OpenGL ES 2.0."
     },
