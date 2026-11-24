@@ -189,4 +189,5 @@ native tmux clone if a tmux.conf exists.
 
 **Life tools on Windows:** fastfetch, btop (scoop) or bottom, cava, yazi, starship or
 oh-my-posh, chafa, pipes-rs, rusty-rain, genact, glow. No native cbonsai, tty-clock,
-toilet, cmatrix or timg: use the alternatives or WSL.
+toilet, cmatrix or timg: use the alternatives or WSL. `tmt art bonsai` replaces cbonsai
+(a node script in any pane, colored from the palette).

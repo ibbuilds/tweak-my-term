@@ -109,7 +109,7 @@ wallpaper in the primary reference's repo (`tmt parts rice <repo>`) → generate
 personal use; the repo ships none. Show the anchor to the user before continuing.
 The same search finds the in-terminal art: character art, logos and sprites for the fetch
 image (sixel) or `tmt art ascii`. Generated text art needs no source image: `tmt art banner` (pixel-font gradient
-banner `.ans`) and `tmt art clock` (a standalone gradient clock script for a pane).
+banner `.ans`), `tmt art clock` (a standalone gradient clock script for a pane) and `tmt art bonsai out.js --trunk "#hex" --leaves "#a,#b" --pot "#hex" [--seed n] [--message "text"]` (a seeded ASCII bonsai that grows in a pane, cbonsai for any OS; `node out.js`, sized to the pane, regrows every ten minutes).
 
 ## 4. Style → design tokens
 
