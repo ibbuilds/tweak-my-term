@@ -119,9 +119,12 @@ test('scheme: imports base16, alacritty, kitty, ghostty and iTerm2 files', () =>
   assert.strictEqual(k.palette.ansi.magenta, '#FF79C6');
   assert.strictEqual(k.palette.ansi.brightBlue, '#D6ACFF');
 
-  const ghostty = ['background = 282a36', 'foreground = f8f8f2', ...['#21222c', '#ff5555', '#50fa7b', '#f1fa8c', '#bd93f9', '#ff79c6', '#8be9fd', '#f8f8f2', '#6272a4', '#ff6e6e', '#69ff94', '#ffffa5', '#d6acff', '#ff92df', '#a4ffff', '#ffffff'].map((c, i) => `palette = ${i}=${c}`)].join('\n');
+  const ghostty = ['background = 282a36', 'foreground = f8f8f2', 'cursor-color = ff79c6', 'selection-background = 44475a', ...['#21222c', '#ff5555', '#50fa7b', '#f1fa8c', '#bd93f9', '#ff79c6', '#8be9fd', '#f8f8f2', '#6272a4', '#ff6e6e', '#69ff94', '#ffffa5', '#d6acff', '#ff92df', '#a4ffff', '#ffffff'].map((c, i) => `palette = ${i}=${c}`)].join('\n');
   write('ghostty.conf', ghostty);
-  assert.strictEqual(j('scheme', 'ghostty.conf', '--format', 'ghostty').palette.ansi.green, '#50FA7B');
+  const g = j('scheme', 'ghostty.conf', '--format', 'ghostty').palette;
+  assert.strictEqual(g.ansi.green, '#50FA7B');
+  assert.strictEqual(g.cursor, '#FF79C6');
+  assert.strictEqual(g.selectionBackground, '#44475A');
 
   const iterm = '<plist><dict>' + ['Red', 'Green', 'Blue'].length + '</dict></plist>';
   assert.match(art('scheme', write('bad.itermcolors', iterm)).stderr, /iTerm2: no colors found/);
